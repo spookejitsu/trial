@@ -1,5 +1,5 @@
 # RAF board data. Edit this file on GitHub and the board updates itself within about 5 minutes.
-# Source: the event pages on realamericanfreestyle.com (last read Oct 28, 2026).
+# Source: the event pages on realamericanfreestyle.com (last read Oct 21, 2026). RAF 15, 16 and 17 updated Nov 16, 2026 from the official event pages. Countries read from the flags on the RAF 15 poster.
 # Optional "Poster: <image url>" right under an Event: line adds a full-screen poster slide to that event.
 # Each Event: line starts a new card. The 📅 Cards button on the board switches between them. Put them in date order.
 # Bout line: Weight | Fighter A | Fighter B | Country A | Country B | Record A | Record B | Photo A URL | Photo B URL
@@ -119,39 +119,30 @@ Champion: Women's Bantamweight | Helen Maroulis | US | 3-0 | https://cdn.prod.we
 
 Champion: Women's Strawweight | Lucia Yepez | EC | 4-0 | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbeca7bcfc9bb6558a37b7_Yeoe.webp
 
-
-Event: RAF Abu Dhabi · Nov 14 · Abu Dhabi, UAE
-Poster: https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ac3a71c7b57690dec456e91_RAF-ABD-Opengraph.jpeg
-Card: Headliners
-Cruiserweight Crossover · Championship | Khamzat Chimaev | Colby Covington | AE | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe90b5a9e80b0f780a45c_6aad76fc3d463e8976366161_Chimaev1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe90166b33d24e8341656_6aad74bd1308827fd20693e0_Colby1.webp
-Catchweight Crossover | Arman Tsarukyan | Neiman Gracie | AM | BR | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe92b99eefa1af9ba5105_6a7b05069c22b49105fc9efd_123456789.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe92515892b11eca67121_6a9ac7de75ce2733eade4232_Gracie.png
-Card: Fight Card · Part 1
-Welterweight Crossover | Zabit Magomedsharipov | Giga Chikadze | RU | GE | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ac458f2270c651adf58fa55_Z.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ac45b2ef6b3e7a7c3440926_Chi.webp
-Middleweight · Championship | Kennedy Blades | Bella Mir | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9bdae6930fca0bc8d82_6aad7826fac0eceab833f2d2_Blades-202.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ab562f7911e3a0f25e4ed90_MI.webp
-Light Heavyweight | Abdulrashid Sadulaev | Dauren Kurugliev | RU | GR | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe92b99eefa1af9ba5100_6a9ab7d7282a4ff54a47af62_Abdu.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6acc470f6ecafc0f3ed58500_Kur.webp
-Cruiserweight · Championship | Kyle Dake | Alp Arslan Begenjov | US | TM | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe90c5a9e80b0f780a4a9_6a9ac82e8fa052c3349b942d_Dake.png | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ac6ab5a35af8eb8f77721a1_Beg.webp
-Lightweight Crossover | Umar Nurmagomedov | Urijah Faber | RU | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abf01d9c6f741827afd8d60_Umadr.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abf28c41f335eb338cb0f0e_fab.webp
-Middleweight | Jordan Burroughs | Azamat Nurykau | US | BY | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe92515892b11eca67116_6a9abe512f65913ee352b53f_Jordan.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ac45a4649137b4a77b8e559_Nu.webp
-Card: Fight Card · Part 2
-Light Heavyweight · Championship | Kyle Snyder | Shamil Erdogan | US | TR | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe8fe66b33d24e8341621_6a9ac45328f0dfef849793e0_Snyder-2.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abf275d2ac01968de6c0fb2_ER.webp
-Light Heavyweight Crossover | Murtaza Talha | Osama Elsaidy | BH | EG | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6acc4903cb32ca6bef2af16c_Ta.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6acfc924486c5d8511248956_El.webp
-Cruiserweight | Zahid Valencia | Khidir Saipudinov | US | BH | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9bdae6930fca0bc8d78_6a9abd16e4875b062d4725d9_Zahid1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6a5858d25538ad94bfefe911_69cee2b25ed3c193ed0c54c5_69caebb5e32e3f302137fd7a_Saipudinov.webp
-Lightweight | Ali AlQaisi | Hamza Kooheji | JO | BH | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6acc4b4afb0553a29520ce6d_AL.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6acc4a4a4b338cc213a10180_Ko.webp
-Catchweight | Diana Avsaragova | Julianna Peña | RU | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9beae6930fca0bc8d98_6aad789e6bae05704bca9dde_Diana1.png | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6acfc97fae9e6187a4a80ed4_Pen.webp
-
 Event: RAF 15 · Nov 28 · Chicago
-Poster: https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ae117f6c3541b6959ab8675_RAF15-RAF15--Tsarukyan-vs-Pettis-16_9.webp
-Card: Fight Card
-Middleweight · Championship | Arman Tsarukyan | Anthony Pettis | AM | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ada54662cf7c995bd9eea56_Arman.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ae1167c8599fd226e0704b7_Peett.webp
+Poster: https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad969b5a85a0ba2245153b2_16-9.webp
+Card: Headliners
 Lightweight Crossover · Championship | Henry Cejudo | Song Yadong | US | CN | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbea0441285f72c0f76e2a_6a89e2402449c0868b8162cc_-402.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad96a3d0a627ffd04222a32_09090fd90.webp
-Featherweight Crossover · Championship | Cayden Henschel | Conor Beebe | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9c47de53be5ee43e263_6aad8d7ffe915b3cbe4e040b_Cayden1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad1703e8b7bf5a24da53442_Conor.webp
-Lightweight Crossover | Raúl Rosas Jr. | Clay Guida | MX | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad22fe4326a54dceb3c24cd_999.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad193f14bc3e6104dcf90f7_Guide.webp
-Bantamweight | Matt Ramos | Roman Bravo-Young | PH | MX | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad22f74320758c12f7c8bc6_Ramoss.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad22ebb68fd4a60b27f312f_RBY.webp
-Bantamweight Crossover | Haley Augello | Miranda Maverick | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad2641d189bda605c9a103e_Aug.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad2646c189bda605c9a2222_Mav.webp
-Lightweight Crossover | Danny Sabatello | Jacob Schultz | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad16bb391cc21e42e95fe8c_Saba.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad22b05376c910235b74ac0_Sch.webp
+Middleweight Crossover · Championship | Arman Tsarukyan | Anthony Pettis | AM | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ada54662cf7c995bd9eea56_Arman.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ae1167c8599fd226e0704b7_Peett.webp
+Card: Fight Card
+Middleweight · Championship | Kennedy Blades | Alexis Gomez | US | MX | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9bdae6930fca0bc8d82_6aad7826fac0eceab833f2d2_Blades-202.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6af5eab9dec281f484affa34_65432.webp
+Featherweight · Championship | Real Woods | Sebastian Rivera | US | PR | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6a5858ab0299d386c5f0ed71_69f2503c63626cf60e7a89b5_Woods_PNG1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ada595d023fd665c7256d0e_Rivera.webp
 Featherweight Crossover | Sergio Pettis | Cody Garbrandt | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad2327b05013956385b3914_12312333.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad1955f5706eed8634e2a99_432.webp
-Featherweight · Championship | Real Woods | Sebastian Rivera | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6a5858ab0299d386c5f0ed71_69f2503c63626cf60e7a89b5_Woods_PNG1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ada595d023fd665c7256d0e_Rivera.webp
+Bantamweight | Roman Bravo-Young | Matt Ramos | MX | PH | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6aee6e92f1b6a8cb9e2b0482_RBY.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad22f74320758c12f7c8bc6_Ramoss.webp
+Cruiserweight | Chance Marsteller | Akhmed Usmanov | US | RU | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe8f866b33d24e8340719_6aad82765a33397cd6d991ba_Chance1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6aeb9edaedd97d9b49537fc9_Usm.webp
+Lightweight Crossover | Raúl Rosas Jr. | Clay Guida | MX | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad22fe4326a54dceb3c24cd_999.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad193f14bc3e6104dcf90f7_Guide.webp
+Welterweight · Championship | Michael Caliendo | Cesar Alvan | US | BR | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ada5b3dff201f36fa22520b_Caliendo.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9d9cdaeea7985a55f51_6aad8f23ee1f5a2c9b2d53db_Caesar1.webp
 Heavyweight | Geno Petriashvili | Yonger Bastida | GE | CU | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbea0441285f72c0f76e85_6a641a4405476e6f0c17b7e0_deded.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ada5d028c3695870201e038_Bastida.webp
+Bantamweight Crossover | Haley Augello | Miranda Maverick | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad2641d189bda605c9a103e_Aug.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad2646c189bda605c9a2222_Mav.webp
+Featherweight Crossover · Championship | Cayden Henschel | Conor Beebe | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9c47de53be5ee43e263_6aad8d7ffe915b3cbe4e040b_Cayden1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad1703e8b7bf5a24da53442_Conor.webp
+Lightweight Crossover | Danny Sabatello | Jacob Schultz | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad16bb391cc21e42e95fe8c_Saba.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ad22b05376c910235b74ac0_Sch.webp
 
 Event: RAF 16 · Dec 19 · Long Island, NY
+Poster: https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ace4cdd93d5da4a8c8b3097_cd.jpeg
+Card: Announced Bouts
+Catchweight Crossover | Bo Nickal | Yoel Romero | US | CU | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9c77de53be5ee43e2e6_6a9abf995722b8734d8ac772_Nickal.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6af3603fd4c8807e07b13b7a_Romero.webp
+Lightweight Crossover | Merab Dvalishvili | Kenzo Biyong | GE | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6af87418e699303789800385_e3wds.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6afb283b3acb67a7867db96b_Athlete-Headshot.webp
+
+Event: RAF 17 · Jan 23 · Charlotte, NC
+Poster: https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6aeb470e432dafde4c39a9d8_eRAF17-Announcement-1_1.webp
 # No bouts announced yet. Add them here when the site lists them.
