@@ -3,8 +3,6 @@
  "src": "",
  "results": [],
  "log": [
-  "search bing ok: RAF 16 live results (2 urls)",
-  "search bingweb ok: RAF 16 live results (2 urls)",
   "search ddg ok: RAF 16 live results (2 urls)",
   "search bing ok: Real American Freestyle Long Island live results (2 urls)",
   "search bingweb ok: Real American Freestyle Long Island live results (2 urls)",
@@ -13,10 +11,16 @@
   "search bingweb ok: Real American Freestyle live results Dec 19 (2 urls)",
   "search ddg ok: Real American Freestyle live results Dec 19 (2 urls)",
   "candidates: https://sports.yahoo.com/wrestling/live/raf-16-live-results-round-by-round-updat | https://sports.yahoo.com/wrestling/articles/raf-16-live-stream-results-234500546",
-  "page https://sports.yahoo.com/wrestling/live/raf-16-live-results-round-by-round-updates-for-tonights-khamzat-chimaev-vs-rashad-evans-card-223000177.html -> 0 results (534269 bytes)",
-  "sample: a 10-0 technical fall victory over former UFC champion Chris Weidman || Sun, Dec 20, 2026 01:04 AM UTC || Sun, Dec 20, 2026 12:48 AM UTC || Sun, Dec 20, 2026 12:43 AM UTC || Sun, Dec 20, 2026 12:38 AM UTC || Sun, Dec 20, 2026 12:31 AM UTC",
-  "page https://sports.yahoo.com/wrestling/articles/raf-16-live-stream-results-234500546.html -> 0 results (498780 bytes)",
+  "page https://sports.yahoo.com/wrestling/live/raf-16-live-results-round-by-round-updates-for-tonights-khamzat-chimaev-vs-rashad-evans-card-223000177.html -> 0 results (539789 bytes)",
+  "sample: a 10-0 technical fall victory over former UFC champion Chris Weidman || Sun, Dec 20, 2026 01:08 AM UTC || Sun, Dec 20, 2026 01:04 AM UTC || Sun, Dec 20, 2026 12:48 AM UTC || Sun, Dec 20, 2026 12:43 AM UTC || Sun, Dec 20, 2026 12:38 AM UTC || Sun, Dec 20, 2026 12:31 AM UTC",
+  "entry: Ben Fowlkes / Aljamain Sterling vs. Juan Archuleta up first / Long Island's hometown boy and former UFC champ Aljamain Sterling gets a big crowd pop walking out to wrestle the former Bellator champ Archuleta. / This one is a \"catchweight crossover\" and should be an interesting one.",
+  "entry: Ben Fowlkes / Annnnd now we're actually getting started / We should be looking at a total of 14 matches on tonight's slate, but these tend to go pretty quick and they move right on along to the next one. Buckle up. / Sun, Dec 20, 2026 12:48 AM UTC",
+  "entry: Ben Fowlkes / RAF 16 stream getting started now over on Fox Nation / And by getting started, I mean they give us a static shot of the mat with an announcement that the event will start in 15 minutes, at the top of the hour. / In the meantime please enjoy my all-time favorite MMA takedown, courtesy of Yoel Romero.",
+  "entry: Ben Fowlkes / Five former UFC champs on this RAF lineup / Khamzat Chimaev. Rashad Evans. Sean O'Malley. Merab Dvalishvili. Aljamain Sterling. Is that some kind of record? I don't know. Feels like it ought to be some sort of record. / Sun, Dec 20, 2026 12:38 AM UTC",
+  "entry: Ben Fowlkes / Good news! Yoel Romero made the weight this time / We know Bo Nickal is a stickler for his opponents being on weight, so it's a good thing Romero hit the mark. As usual, he looks carved out of stone even at the wizened age of 49. / Sun, Dec 20, 2026 12:31 AM UTC",
+  "entry: Ben Fowlkes / Wanna know how old Khamzat Chimaev was when Rashad Evans made his MMA debut? / He was ten. Ten years old. One pictures him with that same beard, even as a child. But Evans was out there fighting grown men at the time. Sort of puts today's RAF headliner into some perspective, don't it? / Anyway, I talked to Evans about his interest in RAF when I did",
+  "page https://sports.yahoo.com/wrestling/articles/raf-16-live-stream-results-234500546.html -> 0 results (498865 bytes)",
   "sample: (Sat., Dec. 19 2026) for its final wrestling event of the year with"
  ],
- "updated": "2026-12-20T01:08:47Z"
+ "updated": "2026-12-20T01:09:56Z"
 }
