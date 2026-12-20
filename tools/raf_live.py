@@ -117,6 +117,11 @@ def main():
                 tx = html.unescape(re.sub(r"<[^>]+>", "\n", re.sub(r"(?s)<(script|style).*?</\1>", "", pg)))
                 ls = [l.strip() for l in tx.split("\n") if re.search(r"def\.|defeat|wins|won |decision|tech fall|pinn|\b(DEC|TF|FALL)\b|final:", l, re.I) and 15 < len(l.strip()) < 220]
                 log.append("sample: " + " || ".join(ls[:10]))
+                al = [l.strip() for l in tx.split("\n") if l.strip()]
+                for k, l in enumerate(al):
+                    if re.match(r"^\w{3}, Dec 20, 2026", l):
+                        log.append("entry: " + " / ".join(al[k+1:k+5])[:420]); 
+                        if sum(1 for z in log if z.startswith("entry:")) >= 6: break
                 if len(r) > len(best): best, bsrc = r, u
             except Exception as e:
                 log.append("page failed %s: %s" % (u[:70], str(e)[:80]))
