@@ -697,7 +697,7 @@ setInterval(()=>{if(isTxt())loadBjj()},300000);
 /* ===== RAF manual live ===== */
 let RFIN=false,RL=LS.g("fn_rl",{}),RCT=LS.g("fn_rct",false),RV=LS.g("fn_rv",null),RCI=null;const RPER=120;
 const rk=i=>(cur?cur.name:"")+"|"+i,rsv=()=>LS.s("fn_rl",RL);
-let RAU=0;async function rafAuto(){try{const r=await fetch("raf-live.json?"+Date.now());if(!r.ok)return;const j=await r.json();if(!j||!j.event||!j.results||!j.results.length)return;let ch=0;j.results.forEach(x=>{const k=j.event+"|"+x.i,s=RL[k],sig=x.w+x.m+x.sa+x.sb;if(s&&!s.auto)return;if(s&&s.sig===sig)return;RL[k]={st:"post",per:3,left:0,run:false,at:0,sa:x.sa,sb:x.sb,w:x.w,m:x.m,ck:"",log:[],auto:1,sig:sig};if(!s){POSTSEEN[k]=Date.now();DISMISS[k]=false}ch=1});if(ch){rsv();if(app==="raf"&&cur&&cur.name===j.event){cur=bjjEvent();render()}}}catch(e){}}
+let RAU=0;async function rafAuto(){try{const r=await fetch("raf-live.json?"+Date.now());if(!r.ok)return;const j=await r.json();if(!j||!j.event||!j.results||!j.results.length)return;let ch=0;j.results.forEach(x=>{const k=j.event+"|"+x.i,s=RL[k],sig=x.w+x.m+x.sa+x.sb;if(s&&s.sig===sig)return;RL[k]={st:"post",per:3,left:0,run:false,at:0,sa:x.sa,sb:x.sb,w:x.w,m:x.m,ck:"",log:[],auto:1,sig:sig};if(!s){POSTSEEN[k]=Date.now();DISMISS[k]=false}ch=1});if(ch){rsv();if(app==="raf"&&cur&&cur.name===j.event){cur=bjjEvent();render()}}}catch(e){}}
 setInterval(rafAuto,6e4);setTimeout(rafAuto,4e3);
 function rleft(s){return s.run?Math.max(0,Math.round(s.left-(Date.now()-s.at)/1000)):s.left}
 function rafApply(){if(app!=="raf"||!cur)return;cur.bouts.forEach((b,i)=>{b.id=rk(i);b.ri=i;b.rounds=3;const s=RL[rk(i)];if(!s)return;
@@ -728,8 +728,8 @@ function ract(a,v){
  else if(a==="reopen"){s.st="in";s.w=null;s.m="";s.run=false;s.left=s.left||0;bro=null}
  else if(a==="reset"){delete RL[k];RCI=null;cur=bjjEvent()}
  rsv();render()}
-function rctlDraw(){const c=$("#rctl"),B=$("#rcBtn");B.style.display=app==="raf"?"":"none";
- if(app!=="raf"||!RCT||!cur){c.style.display="none";document.body.style.paddingBottom="";return}
+function rctlDraw(){const c=$("#rctl"),B=$("#rcBtn");B.style.display="none";
+ if(true){c.style.display="none";document.body.style.paddingBottom="";return}
  c.style.display="block";const i=rcur();if(i<0){c.innerHTML='<div class="rw">No bouts on this card yet.</div><button class="btn" data-a="close">Hide</button>';return}
  const b=cur.bouts[i],s=RL[rk(i)],st=b.state,A=last(b.a.name),Bn=last(b.b.name),N={a:A,b:Bn};
  const bt=(a,v,t,cl)=>`<button class="btn ${cl||""}" data-a="${a}" data-v="${v==null?"":v}">${t}</button>`;
@@ -1872,5 +1872,6 @@ else{if((a==="raf"||a==="bjj")&&(location.search.match(/[?&]ev=([^&]+)/)||[])[1]
 #nclock .ncver{position:absolute;left:0;right:0;bottom:calc(100% + 1vh);text-align:center;font-size:12px;letter-spacing:.1em;opacity:.55;color:#fff}
 #nclock.st #ncsc:after{background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.18))}#nclock.st .ncver{display:none}
 #nclock.st #ncbg{filter:brightness(1.15) saturate(1.2)}#nclock.st.dkn #ncbg{filter:brightness(1.55) saturate(1.1)}
+#rcBtn,#rctl{display:none!important}
 </style>
 </body></html>
