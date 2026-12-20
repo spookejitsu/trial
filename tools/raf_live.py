@@ -113,7 +113,10 @@ def main():
     for attempt in range(2):
         for u in urls[:8]:
             try:
-                r = parse(get(u), ev); log.append("page %s -> %d results" % (u[:90], len(r)))
+                pg = get(u); r = parse(pg, ev); log.append("page %s -> %d results (%d bytes)" % (u, len(r), len(pg)))
+                tx = html.unescape(re.sub(r"<[^>]+>", "\n", re.sub(r"(?s)<(script|style).*?</\1>", "", pg)))
+                ls = [l.strip() for l in tx.split("\n") if re.search(r"def\.|defeat|wins|won |decision|tech fall|pinn|\b(DEC|TF|FALL)\b|final:", l, re.I) and 15 < len(l.strip()) < 220]
+                log.append("sample: " + " || ".join(ls[:10]))
                 if len(r) > len(best): best, bsrc = r, u
             except Exception as e:
                 log.append("page failed %s: %s" % (u[:70], str(e)[:80]))
