@@ -697,6 +697,8 @@ setInterval(()=>{if(isTxt())loadBjj()},300000);
 /* ===== RAF manual live ===== */
 let RFIN=false,RL=LS.g("fn_rl",{}),RCT=LS.g("fn_rct",false),RV=LS.g("fn_rv",null),RCI=null;const RPER=120;
 const rk=i=>(cur?cur.name:"")+"|"+i,rsv=()=>LS.s("fn_rl",RL);
+let RAU=0;async function rafAuto(){try{const r=await fetch("raf-live.json?"+Date.now());if(!r.ok)return;const j=await r.json();if(!j||!j.event||!j.results||!j.results.length)return;let ch=0;j.results.forEach(x=>{const k=j.event+"|"+x.i,s=RL[k],sig=x.w+x.m+x.sa+x.sb;if(s&&!s.auto)return;if(s&&s.sig===sig)return;RL[k]={st:"post",per:3,left:0,run:false,at:0,sa:x.sa,sb:x.sb,w:x.w,m:x.m,ck:"",log:[],auto:1,sig:sig};if(!s){POSTSEEN[k]=Date.now();DISMISS[k]=false}ch=1});if(ch){rsv();if(app==="raf"&&cur&&cur.name===j.event){cur=bjjEvent();render()}}}catch(e){}}
+setInterval(rafAuto,6e4);setTimeout(rafAuto,4e3);
 function rleft(s){return s.run?Math.max(0,Math.round(s.left-(Date.now()-s.at)/1000)):s.left}
 function rafApply(){if(app!=="raf"||!cur)return;cur.bouts.forEach((b,i)=>{b.id=rk(i);b.ri=i;b.rounds=3;const s=RL[rk(i)];if(!s)return;
  b.state=s.st;b.done=s.st==="post";b.rd=s.per;b.per=s.per;b.sa=s.sa;b.sb=s.sb;b.clock=s.st==="post"?(s.ck||""):fm(rleft(s));b.method=s.m||"";b.a.win=s.w==="a";b.b.win=s.w==="b"})}
@@ -1473,11 +1475,11 @@ function nhlHTML(){if(!HKG)return`<div class="slide"><div class="wc">${HKSTAT||"
  let TD={items:[],at:0,pg:0,pgT:0},tdBusy=false;
  const lymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"),sameDay=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(),MO=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
  async function jg(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
- function txtToday(t,lg,now,out){const IM=LS.g("fn_img",{});let ev="",on=false;t.split("\n").forEach(l=>{l=l.trim();if(!l||l[0]==="#")return;let m;
-  if(m=l.match(/^event:\s*(.*)/i)){ev=m[1];const q=ev.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b/i);on=!!q&&MO.indexOf(q[1].toLowerCase())===now.getMonth()&&+q[2]===now.getDate();return}
-  if(/^(card|poster|champion|rank):/i.test(l)||!on)return;const p=l.split("|").map(x=>x.trim());if(p.length<3)return;
+ function txtToday(t,lg,now,out){const IM=LS.g("fn_img",{});let ev="",on=false,bi=0;t.split("\n").forEach(l=>{l=l.trim();if(!l||l[0]==="#")return;let m;
+  if(m=l.match(/^event:\s*(.*)/i)){ev=m[1];bi=0;const q=ev.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b/i);on=!!q&&MO.indexOf(q[1].toLowerCase())===now.getMonth()&&+q[2]===now.getDate();return}
+  if(/^(card|poster|champion|rank):/i.test(l)||!on)return;const p=l.split("|").map(x=>x.trim());if(p.length<3)return;const idx=bi++;
   const im=(n,u)=>IM[n]||(/^https?:/i.test(u||"")?u:slug(n)+".png");
-  out.push({k:"f",lg:lg,s:"pre",ev:ev.split("\u00B7")[0].trim(),wc:p[0],a:{n:last(p[1]),i:im(p[1],p[7])},b:{n:last(p[2]),i:im(p[2],p[8])}})})}
+  out.push({k:"f",lg:lg,s:"pre",ek:ev+"|"+idx,ev:ev.split("\u00B7")[0].trim(),wc:p[0],a:{n:last(p[1]),i:im(p[1],p[7])},b:{n:last(p[2]),i:im(p[2],p[8])}})})}
  async function td(){if(tdBusy||Date.now()-TD.at<12e4)return;tdBusy=true;TD.at=Date.now();const now=new Date(),y=lymd(now),fi=[],gm=[];let okc=0;
   try{await Promise.all([
    ...[["NFL",NB],["NBA",BB],["NHL",HKB]].map(async([lg,b])=>{try{const j=await jg(b+"/scoreboard?dates="+y);okc++;(j.events||[]).forEach(ev=>{const c=ev.competitions&&ev.competitions[0];if(!c)return;const d=new Date(ev.date);if(!sameDay(d,now))return;const H=c.competitors.find(x=>x.homeAway==="home"),A=c.competitors.find(x=>x.homeAway==="away");if(!H||!A)return;const st=c.status&&c.status.type||{};gm.push({k:"g",id:ev.id,lg:lg,t:d.getTime(),s:st.state||"pre",det:st.shortDetail||"",a:{n:A.team.abbreviation,l:A.team.logo,sc:A.score},h:{n:H.team.abbreviation,l:H.team.logo,sc:H.score}})})}catch(e){}}),
@@ -1490,7 +1492,7 @@ function nhlHTML(){if(!HKG)return`<div class="slide"><div class="wc">${HKSTAT||"
   h+='<div style="position:absolute;left:0;right:0;top:'+hd+'px;bottom:0">';
   if(!sl.length){let nx="";try{nx=nextEv()}catch(e){}h+='<div style="padding:'+ph*.1+'px 8%;text-align:center;color:#9fb0e8;font-weight:700;letter-spacing:.1em;font-size:'+Math.max(13,ph*.045)+'px">NO GAMES OR FIGHTS TODAY'+(nx?'<div style="margin-top:1.2em;font-size:.8em;color:#ffd23f">NEXT: '+nx.toUpperCase()+"</div>":"")+"</div>"}
   sl.forEach(x=>{const tg='<span style="color:'+(LGN[x.lg]||"#fff")+';font-weight:700">'+x.lg+"</span>";let l1,l2;
-   if(x.k==="f"){l1=x.a.n.toUpperCase()+' <span style="color:#ff4545">VS</span> '+x.b.n.toUpperCase();l2=tg+" \u00B7 "+(x.s==="in"?'<span style="color:#ff4545;font-weight:700">LIVE</span> \u00B7 ':"")+String(x.wc||x.ev||"").toUpperCase();
+   if(x.k==="f"){const rs=x.ek&&RL[x.ek],st=rs?rs.st:x.s,wn=rs&&rs.st==="post"?rs.w:"",nm=(n,c)=>'<span style="color:'+(wn===c?"#7CFC9A":"#fff")+'">'+n.toUpperCase()+"</span>";l1=nm(x.a.n,"a")+' <span style="color:#ff4545">VS</span> '+nm(x.b.n,"b");l2=tg+" \u00B7 "+(st==="in"?'<span style="color:#ff4545;font-weight:700">LIVE</span> \u00B7 ':st==="post"?'<span style="color:#7CFC9A;font-weight:700">FINAL</span> \u00B7 '+(wn?(wn==="a"?x.a.n:x.b.n).toUpperCase()+" "+(rs.m||"")+" \u00B7 ":""):"")+String(x.wc||x.ev||"").toUpperCase();
     h+='<div class="tr" data-d="'+(TD.items.indexOf(x))+'" style="height:'+rh+'px'+(DG&&DG.x===x?';outline:2px solid #fff;outline-offset:-3px;border-radius:10px':'')+'">'+av(x.a.i,sz,1,"#ff4545")+'<div class="m"><div class="l1" style="font-size:'+f1+'px">'+l1+'</div><div class="l2" style="font-size:'+f2+'px">'+l2+"</div></div>"+av(x.b.i,sz,1,"#4a9dff")+"</div>"}
    else{const live=x.s==="in",fin=x.s==="post";l1=x.a.n+(x.s==="pre"?' <span style="color:#9fb0e8">@</span> ':' <b style="color:#ffd23f">'+x.a.sc+'</b> - <b style="color:#ffd23f">'+x.h.sc+"</b> ")+x.h.n;l2=tg+" \u00B7 "+(live?'<span style="color:#ff4545;font-weight:700">LIVE</span> '+x.det.toUpperCase():fin?"FINAL":new Date(x.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}));
     h+='<div class="tr" data-d="'+(TD.items.indexOf(x))+'" style="height:'+rh+'px'+(DG&&DG.x===x?';outline:2px solid #fff;outline-offset:-3px;border-radius:10px':'')+'">'+av(x.a.l,sz)+'<div class="m"><div class="l1" style="font-size:'+f1+'px">'+l1+'</div><div class="l2" style="font-size:'+f2+'px">'+l2+"</div></div>"+av(x.h.l,sz)+"</div>"}});

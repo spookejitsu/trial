@@ -1,0 +1,27 @@
+name: RAF live results
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: raf-live
+  cancel-in-progress: false
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch RAF results
+        run: python3 tools/raf_live.py
+      - name: Save if changed
+        run: |
+          if [ -n "$(git status --porcelain raf-live.json)" ]; then
+            git config user.name "raf-live-bot"
+            git config user.email "raf-live-bot@users.noreply.github.com"
+            git add raf-live.json
+            git commit -m "RAF live results update"
+            git pull --rebase -q || true
+            git push
+          fi
