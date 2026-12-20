@@ -266,7 +266,11 @@ body:not(.gh).gbv #gbar{transform:translateX(-50%) scale(.62);pointer-events:aut
 body:not(.gh) #gtab{display:flex}body.gbv #gtab{transform:translateX(120%);opacity:0;pointer-events:none}
 html.emb #gtab{display:none!important}
 #nclock .nccd{display:none!important}
-body.gbv #nclock .ctl{bottom:15vh}
+#nclock .ctl{left:3.5vw!important;right:3.5vw!important;bottom:11.8vh!important;flex-wrap:nowrap!important;gap:.8vw!important;padding:1.1vh 1.2vw 1.6vh;border-radius:3.4vh 3.4vh 0 0;background:linear-gradient(180deg,#10131b,#0a0c12);border:2px solid #353b52;border-bottom:0;opacity:1!important;transform:translateX(112vw);pointer-events:none!important;visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+body.gbv:not(.gh) #nclock .ctl{transform:none;pointer-events:auto!important;visibility:visible}
+#nclock .ctl .ncver{display:none}
+#nclock .ctl button{flex:1 1 0;min-width:0;padding:1vh .6vw;font-size:clamp(11px,2vh,17px);white-space:nowrap}
+#nclock .ctl .hue{flex:2.4 1 0;min-width:0;padding:0 1vw}#nclock .ctl .hue input{width:100%;flex:1}
 #gbar .hrmt{position:static!important;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.95;flex:none}
 #gbar .hrmt svg{width:clamp(22px,5vh,40px);height:clamp(22px,5vh,40px);filter:drop-shadow(0 1px 3px #000c)}
 #gbar .hch.cf b{font-size:clamp(9px,1.8vh,17px);white-space:nowrap}
