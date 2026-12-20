@@ -1871,7 +1871,8 @@ g.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return
 document.addEventListener("pointerdown",e=>{if(!onHome())show();sync()},true);
 document.addEventListener("keydown",()=>{if(!onHome())show()},true);
 const hb=$$("homeBtn");if(hb)hb.addEventListener("click",()=>{delete H.dataset.f;setTimeout(sync,30)});
-new MutationObserver(sync).observe(H,{attributes:true,attributeFilter:["class"]});setInterval(sync,700);sync()})();
+new MutationObserver(sync).observe(H,{attributes:true,attributeFilter:["class"]});setInterval(sync,700);sync()
+if(!document.documentElement.classList.contains("emb")&&!/[?&]home=1/.test(location.search))setTimeout(()=>{try{window.openDock&&window.openDock();sync()}catch(e){}},400);})();
 </script><div id="bgl"><iframe id="bglf" title="Backyard Grappling League" allow="fullscreen; autoplay"></iframe><button id="bglx" aria-label="Back to home">✕</button></div><script>(function(){const o=document.getElementById("bgl"),f=document.getElementById("bglf"),x=document.getElementById("bglx");function open(){if(!f.getAttribute("src"))f.src="game.html";o.classList.add("on")}function close(){o.classList.remove("on")}x.addEventListener("click",e=>{e.stopPropagation();close()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&o.classList.contains("on"))close()});var r=document.querySelector("img.bgl");if(r)r.addEventListener("click",e=>{e.stopPropagation();open()});window.lincolnGame=open;window.chickenGame=open})();</script><style id="rmtcss">
 #rmt{position:fixed;inset:0;z-index:80;background:#0b0d14;color:#e8eaf2;display:none;flex-direction:column;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;user-select:none;-webkit-user-select:none}
 #rmt.show{display:flex}
