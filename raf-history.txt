@@ -1,0 +1,250 @@
+# RAF results history. The board reads this to build the Wrestlers page and every W-L record.
+# Event: Name | Date (YYYY-MM-DD) | City
+# Bout:  Weight | Winner | Loser | Method | Score or time | T (T = title bout)
+# Method: DEC decision, CRIT decision on criteria (tied score), TF technical fall, FALL pin, MF medical forfeit
+# A "-" weight means the source did not give one. RAF 16 is not here: it is read live from raf.txt + the scoring bot.
+# Sources: nwhof.org and themat.com (USA Wrestling) final results, flowrestling.org, solowrestling.com, lowkickmma.com.
+# Name spellings are unified on the board (Kadik, Lucia Yepez, etc). Blades' 8-0 in the RAF 15 recap matches the bouts below (she missed RAF 01).
+# Gaps: for RAF 01 and RAF 03 only the bouts named as title bouts in the sources are marked T.
+
+Event: RAF 01 | 2025-08-30 | Cleveland, OH
+Bantamweight | Nathan Tomasello | Matt Ramos | DEC | 4-3 | T
+Lightweight | Yianni Diakomihalis | Bajrang Punia | DEC | 5-1 | T
+Lightweight | Austin Gomez | Lance Palmer | TF | 11-0 |
+Middleweight | Evan Wick | Jason Nolf | DEC | 10-8 |
+Women's Strawweight | Sarah Hildebrandt | Zeltzin Hernandez | TF | 11-0 |
+Featherweight | Real Woods | Darrion Caldwell | FALL | - |
+Cruiserweight | Kyle Dake | Dean Hamiti | TF | 11-0 | T
+Women's Middleweight | Alejandra Rivera | Holly Holm | DEC | 9-7 |
+Light Heavyweight | Bo Nickal | Jacob Cardenas | DEC | 6-4 | T
+Heavyweight | Wyatt Hendrickson | Mostafa Elders | TF | 14-1 |
+
+Event: RAF 02 | 2025-10-25 | University Park, PA
+Bantamweight | Austin DeSanto | Nico Megaludis | TF | 10-0 |
+Welterweight | Tajmuraz Salkazanov | James Green | CRIT | 4-4 |
+Heavyweight | Mason Parris | Alexandr Romanov | TF | 11-0 |
+Open | Cayden Henschel | Keelon Jimison | TF | 11-1 |
+Cruiserweight | Nate Jackson | Carter Starocci | DEC | 7-2 |
+Heavyweight | Jake Varner | Pat Downey | DEC | 5-1 |
+Welterweight | David Carr | Amr Hussein | TF | 18-6 | T
+Bantamweight | Nathan Tomasello | Matt Ramos | DEC | 5-3 | T
+Women's Bantamweight | Helen Maroulis | Samantha Stewart | DEC | 6-0 | T
+Cruiserweight | Kyle Dake | Boris Makoev | DEC | 7-1 | T
+
+Event: RAF 03 | 2025-11-29 | Chicago, IL
+- | Michael Chandler | Chad Mendes | DEC | 4-1 |
+Women's Middleweight | Kennedy Blades | Alejandra Rivera | TF | 11-0 | T
+- | Akhmed Tazhudinov | Anthony Cassioppi | FALL | - |
+- | Andrii Yatsenko | Spencer Lee | FALL | - |
+- | Austin Gomez | Austin O'Connor | DEC | 9-1 |
+Featherweight | Jordan Oliver | Real Woods | CRIT | 2-2 |
+- | Cayden Henschel | Clay Guida | TF | 11-0 |
+- | Pat Downey | Joaquin Buckley | TF | 12-0 |
+Women's Featherweight | Alexis Gomez | Bella Mir | DEC | 7-3 |
+- | Bo Bassett | Darrion Caldwell | FALL | - |
+
+Event: RAF 04 | 2025-12-20 | Fishers, IN
+Middleweight | Jason Nolf | Andy Varela | TF | 10-0 |
+Light Heavyweight | Trent Hidlay | Jacob Cardenas | DEC | 5-3 |
+Cruiserweight | Parker Keckeisen | Zahid Valencia | DEC | 10-2 |
+Middleweight | Dean Hamiti | Evan Wick | FALL | - | T
+Cruiserweight | Kadik | Dustin Plott | DEC | 11-7 |
+Women's Featherweight | Kennedy Blades | Alara Boyd | TF | 10-0 |
+Catchweight | David Carr | Belal Muhammad | TF | 10-0 | T
+Light Heavyweight | Yoel Romero | Pat Downey | TF | 10-0 |
+Heavyweight | Wyatt Hendrickson | Mason Parris | TF | 13-2 | T
+
+Event: RAF 05 | 2026-01-10 | Sunrise, FL
+Cruiserweight | Colby Covington | Luke Rockhold | TF | 12-0 |
+Cruiserweight | Kyle Dake | Kadik | DEC | 10-7 | T
+Catchweight | Arman Tsarukyan | Lance Palmer | TF | 10-0 |
+Featherweight | Jordan Oliver | Real Woods | CRIT | 3-3 | T
+Light Heavyweight | Stephen Buchanan | Yoel Romero | TF | 10-0 |
+Cruiserweight | Zahid Valencia | Nate Jackson | DEC | 4-0 |
+Bantamweight | Austin DeSanto | Nathan Tomasello | TF | 11-1 | T
+Featherweight | Bo Bassett | Cayden Henschel | TF | 14-4 |
+Heavyweight | Mostafa Elders | Steve Mocco | DEC | 6-1 |
+Featherweight | Johnni DiJulius | Pat Lugo | TF | 11-0 |
+Open | Georgio Poullas | Keelon Jimison | TF | 11-1 |
+
+Event: RAF 06 | 2026-02-28 | Tempe, AZ
+Lightweight | Henry Cejudo | Urijah Faber | TF | 11-0 |
+Middleweight | Arman Tsarukyan | Georgio Poullas | DEC | 5-2 |
+Welterweight | David Carr | Bubba Jenkins | TF | 13-2 | T
+Featherweight | Andrew Alirez | Bryce Meredith | TF | 13-2 |
+Unlimited | Givi Matcharashvili | Stephen Buchanan | CRIT | 3-3 |
+Women's Strawweight | Lucia Yepez | Everest Leydecker | DEC | 10-3 |
+Middleweight | Tajmuraz Salkazanov | Keegan O'Toole | DEC | 9-2 |
+Middleweight | Evan Wick | Kadik | TF | 13-2 |
+Cruiserweight | Zahid Valencia | Mahmoud Sebie | TF | 10-0 |
+Middleweight | Aljamain Sterling | Benson Henderson | TF | 13-2 |
+Featherweight | Jordan Oliver | Beau Bartlett | DEC | 5-3 |
+Welterweight | Mugzy | Clay Guida | TF | 13-2 |
+
+Event: RAF 07 | 2026-03-28 | Tampa, FL
+Middleweight | Arman Tsarukyan | Georgio Poullas | DEC | 9-3 |
+Cruiserweight | Colby Covington | Dillon Danis | TF | 14-4 |
+Cruiserweight | Kyle Dake | Parker Keckeisen | DEC | 7-1 | T
+Light Heavyweight | Kyle Snyder | Akhmed Tazhudinov | CRIT | 3-3 | T
+Women's Middleweight | Kennedy Blades | Milana Dudieva | TF | 11-0 | T
+Heavyweight | Wyatt Hendrickson | Trent Hillger | DEC | 6-2 | T
+Featherweight | Bo Bassett | Vladimer Khinchegashvili | TF | 13-3 |
+Cruiserweight | Aeoden Sinclair | Khidir Saipudinov | DEC | 9-4 |
+Middleweight | Jason Nolf | David Mistulov | TF | 10-0 |
+Light Heavyweight | Trent Hidlay | Pat Downey | TF | 12-0 |
+Featherweight | Johnni DiJulius | Conor Beebe | DEC | 9-6 |
+
+Event: RAF 08 | 2026-04-18 | Philadelphia, PA
+Middleweight | Arman Tsarukyan | Urijah Faber | TF | 13-1 |
+Light Heavyweight | Kyle Snyder | Rizabek Aitmukhan | DEC | 12-6 | T
+Cruiserweight | Zahid Valencia | Aeoden Sinclair | DEC | 8-2 |
+Heavyweight | Shamil Sharipov | Anthony Cassioppi | FALL | 1:45 |
+Women's Bantamweight | Helen Maroulis | Alexis Janiak | TF | 10-0 | T
+Featherweight | Real Woods | Anthony Ashnault | DEC | 7-2 |
+Middleweight | Jason Nolf | Joey Blaze | DEC | 11-2 |
+Featherweight | Vladimer Khinchegashvili | Johnni DiJulius | DEC | 8-5 |
+Lightweight | Lance Palmer | Cayden Henschel | DEC | 3-2 |
+Featherweight | Jordan Oliver | Mike Van Brill | DEC | 5-0 |
+Bantamweight | Lucas Byrd | Darian Cruz | CRIT | 2-2 |
+
+Event: RAF 09 | 2026-05-30 | Dallas, TX
+Heavyweight | Gable Steveson | Alexandr Romanov | TF | 10-0 |
+Catchweight | Colby Covington | Chris Weidman | DEC | 5-4 |
+Light Heavyweight | Kyle Snyder | Givi Matcharashvili | TF | 10-0 | T
+Lightweight | Merab Dvalishvili | Frankie Edgar | TF | 12-1 |
+Featherweight | Real Woods | Ibragim Ilyasov | FALL | 2:11 | T
+Middleweight | Jason Nolf | Christopher Minto | DEC | 10-5 |
+Cruiserweight | Parker Keckeisen | Georgios Kougioumtsidis | DEC | 8-5 |
+Lightweight | Zain Retherford | Antrell Taylor | DEC | 8-0 |
+Lightweight | Ridge Lovett | Bajrang Punia | DEC | 13-8 |
+Women's Catchweight | Lucia Yepez | Cameron Guerin | TF | 10-0 |
+Middleweight | Arman Tsarukyan | Mugzy | TF | 16-5 |
+
+Event: RAF 10 | 2026-06-13 | St. Louis, MO
+Catchweight | Khamzat Chimaev | Dillon Danis | FALL | 0:41 |
+Middleweight | Arman Tsarukyan | Tony Ferguson | TF | 10-0 |
+Lightweight | Aaron Pico | Lance Palmer | TF | 12-1 |
+Women's Strawweight | Lucia Yepez | Kendra Ryan | TF | 11-1 | T
+Bantamweight | Austin DeSanto | Reineri Ortega | DEC | 2-1 | T
+Light Heavyweight | Rizabek Aitmukhan | Hayden Zillmer | DEC | 6-4 |
+Lightweight | Sebastian Rivera | Haji Aliyev | DEC | 9-5 |
+Middleweight | Keegan O'Toole | Bekzod Abdurakhmonov | DEC | 10-6 |
+Featherweight | Andrew Alirez | Jaydin Eierman | DEC | 5-3 |
+Heavyweight | Shamil Sharipov | Yonger Bastida | DEC | 5-3 |
+Bantamweight | Arsen Harutyunyan | Caleb Smith | TF | 14-4 |
+
+Event: RAF Georgia | 2026-07-11 | Tbilisi, Georgia
+Lightweight | Merab Dvalishvili | Henry Cejudo | DEC | 11-8 |
+Light Heavyweight | Kyle Snyder | Abdulrashid Sadulaev | FALL | 4:25 | T
+Cruiserweight | Kyle Dake | Vladimeri Gamkrelidze | DEC | 2-0 | T
+Featherweight | Vladimer Khinchegashvili | Conor Beebe | TF | 11-0 |
+Lightweight | Ernazar Akmataliev | Zain Retherford | CRIT | 3-3 |
+Heavyweight | Givi Matcharashvili | Zach Elam | DEC | 7-3 |
+Heavyweight | Geno Petriashvili | Jake Varner | TF | 10-0 |
+Women's Bantamweight | Helen Maroulis | Anhelina Lysak | DEC | 8-2 | T
+Catchweight | Razambek Zhamalov | Jarrett Jacques | DEC | 3-2 |
+Women's Bantamweight | Anastasia Nichita | Sangeeta Phogat | DEC | 7-6 |
+Featherweight | Brock Hardy | Alibeg Alibegov | TF | 13-2 |
+Middleweight | Arman Tsarukyan | Kuat Khamitov | TF | 11-0 |
+
+Event: RAF 11 | 2026-07-18 | Milwaukee, WI
+Cruiserweight | Colby Covington | Arman Tsarukyan | DEC | 5-2 | T
+Cruiserweight | Belal Muhammad | Ben Askren | DEC | 6-3 |
+Catchweight | Frankie Edgar | Clay Guida | DEC | 9-1 |
+Middleweight | Keegan O'Toole | Christopher Minto | DEC | 14-9 |
+Women's Cruiserweight | Adeline Gray | Skylar Grote | DEC | 5-2 |
+Bantamweight | Arsen Harutyunyan | Ben Davino | DEC | 6-5 |
+Light Heavyweight | Trent Hidlay | Magomedkhan Magomedov | TF | 10-0 |
+Cruiserweight | Magomed Ramazanov | Aeoden Sinclair | DEC | 6-3 |
+Light Heavyweight | Zac Braunagel | Pat Downey | TF | 12-2 |
+Heavyweight | Anthony Cassioppi | Mostafa Elders | DEC | 6-2 |
+Welterweight | Michael Caliendo | Mirzo Khayitov | DEC | 9-2 |
+Women's Strawweight | Lucia Yepez | Felicity Taylor | TF | 10-0 | T
+
+Event: RAF 12 | 2026-08-22 | Cleveland, OH
+Lightweight | Henry Cejudo | Merab Dvalishvili | FALL | 0:36 | T
+Cruiserweight | Jordan Burroughs | Sean Brady | TF | 11-0 |
+Heavyweight | Gable Steveson | Anthony Cassioppi | DEC | 6-0 |
+Women's Catchweight | Kennedy Blades | Reese Larramendy | TF | 11-0 |
+Light Heavyweight | Max McEnelly | Bo Nickal | DEC | 3-2 |
+Middleweight | Jason Nolf | Evan Wick | TF | 11-1 | T
+Featherweight | Jesse Mendez | Vladimer Khinchegashvili | DEC | 7-2 |
+Welterweight | David Carr | Tajmuraz Salkazanov | DEC | 6-4 | T
+Featherweight | Johnni DiJulius | Asu Almabayev | TF | 10-0 |
+Middleweight | Kadik | Will Lewan | MF | - |
+Cruiserweight | Tyron Woodley | Joaquin Buckley | DEC | 14-8 |
+Bantamweight | Masanosuke Ono | Ben Davino | DEC | 4-0 |
+
+Event: RAF Moscow | 2026-09-05 | Moscow, Russia
+Catchweight | Khamzat Chimaev | Tyron Woodley | FALL | - |
+Light Heavyweight | Abdulrashid Sadulaev | Zac Braunagel | DEC | 8-6 |
+Cruiserweight | Zahid Valencia | Ibragim Kadiev | DEC | 9-5 |
+Cruiserweight | Shara Magomedov | Neiman Gracie | DEC | 11-3 |
+Light Heavyweight | Kyle Snyder | Akhmed Tazhudinov | DEC | 11-5 | T
+Cruiserweight | Kyle Dake | Kadik | DEC | 7-6 | T
+Middleweight | Jordan Burroughs | Magomedov Kurbanaliev | TF | 10-0 |
+Women's Middleweight | Kennedy Blades | Vusala Parfianovich | TF | 10-0 | T
+Catchweight | Bo Nickal | Shirvani Muradov | DEC | 11-8 |
+Catchweight | Jason Nolf | Ismail Khaniev | CRIT | 5-5 |
+Heavyweight | Pouya Rahmani | Anatoly Malykhin | DEC | 10-3 |
+Middleweight | Yusuf Raisov | Marif Piraev | TF | 10-0 |
+Catchweight | Vito Arujau | Soslan Ramonov | TF | 13-3 |
+
+Event: RAF 13 | 2026-09-18 | Miami, FL
+Cruiserweight Crossover | Colby Covington | Belal Muhammad | TF | 10-0 | T
+Catchweight Crossover | Khamzat Chimaev | Gilbert Burns | TF | 15-4 |
+Women's Middleweight | Kennedy Blades | Diana Avsaragova | TF | 12-0 | T
+Bantamweight | Arsen Harutyunyan | Austin DeSanto | DEC | 6-3 | T
+Welterweight | Timur Bizhoev | Michael Caliendo | DEC | 5-4 |
+Light Heavyweight Crossover | Joe Pyfer | Luke Rockhold | TF | 14-3 |
+Middleweight | Jason Nolf | Julian Ramirez | DEC | 7-6 | T
+Cruiserweight | Chance Marsteller | Georgios Kougioumtsidis | DEC | 8-6 |
+Welterweight | Bryce Meredith | Movlid Khaybulaev | DEC | 17-13 |
+Featherweight Crossover | Cayden Henschel | Johnni DiJulius | DEC | 7-2 | T
+Lightweight | Jacori Teemer | Haji Aliyev | DEC | 9-6 |
+Middleweight | Cesar Alvan | Jeremiah Moody | FALL | 2:19 |
+Catchweight Crossover | Mugzy | Real Tarzann | FALL | 3:22 |
+
+Event: RAF 14 | 2026-10-23 | Las Vegas, NV
+Middleweight Crossover | Arman Tsarukyan | Dillon Danis | TF | 10-0 | T
+Catchweight Crossover | Khamzat Chimaev | Robbie Lawler | TF | 11-0 |
+Women's Strawweight | Lucia Yepez | Sarah Hildebrandt | DEC | 8-7 | T
+Featherweight | Sebastian Rivera | Vito Arujau | CRIT | 11-11 |
+Middleweight | Michael Caliendo | Jordan Burroughs | DEC | 7-5 |
+Lightweight | Ridge Lovett | Jordan Oliver | TF | 13-2 | T
+Heavyweight | Yonger Bastida | Zach Elam | DEC | 9-1 |
+Cruiserweight | Akhmed Gadzhimagomedov | Mekhi Lewis | DEC | 5-4 |
+Women's Middleweight | Bella Mir | Hope Chase | TF | 10-0 |
+Catchweight Crossover | Pat Downey | Magomed Magomedkerimov | FALL | 3:19 |
+Cruiserweight | Brendan Allen | Alexander Shlemenko | TF | 10-0 |
+Featherweight | Dylan Ragusin | Juan Archuleta | TF | 10-0 |
+
+Event: RAF Abu Dhabi | 2026-11-14 | Abu Dhabi, UAE
+Light Heavyweight | Khamzat Chimaev | Chris Weidman | TF | 10-0 |
+Catchweight | Arman Tsarukyan | Neiman Gracie | TF | 10-0 |
+Welterweight | Zabit Magomedsharipov | Giga Chikadze | FALL | 3:06 |
+Light Heavyweight | Abdulrashid Sadulaev | Dauren Kurugliev | DEC | 8-5 |
+Cruiserweight | Kyle Dake | Alp Arslan Begenjov | TF | 10-0 | T
+Catchweight | Saba Lazishvili | Urijah Faber | DEC | 12-7 |
+Middleweight | Jordan Burroughs | Azamat Nurikau | DEC | 9-0 |
+Light Heavyweight | Kyle Snyder | Shamil Erdogan | TF | 11-0 | T
+Light Heavyweight | Murtaza Talha | Osama Elsaidy | DEC | 10-4 |
+Women's Middleweight | Diana Avsaragova | Julianna Pena | FALL | 1:36 |
+Catchweight | Merab Dvalishvili | Marlon Moraes | FALL | 1:30 |
+Cruiserweight | Zahid Valencia | Khidir Saipudinov | DEC | 4-2 |
+Women's Middleweight | Kennedy Blades | Bella Mir | TF | 10-0 | T
+
+Event: RAF 15 | 2026-11-28 | Hoffman Estates, IL
+Lightweight | Henry Cejudo | Song Yadong | TF | 11-0 |
+Middleweight | Arman Tsarukyan | Anthony Pettis | FALL | 0:45 |
+Women's Middleweight | Kennedy Blades | Alexis Gomez | TF | 12-0 | T
+Featherweight | Real Woods | Sebastian Rivera | TF | 12-2 | T
+Featherweight | Cody Garbrandt | Sergio Pettis | TF | 11-0 |
+Bantamweight | Roman Bravo-Young | Matt Ramos | DEC | 11-6 |
+Cruiserweight | Akhmed Usmanov | Chance Marsteller | DEC | 9-1 |
+Lightweight | Lucas Valente | Clay Guida | DEC | 11-5 |
+Welterweight | Michael Caliendo | Cesar Alvan | TF | 11-0 | T
+Heavyweight | Geno Petriashvili | Yonger Bastida | DEC | 6-0 |
+Women's Bantamweight | Haley Augello | Miranda Maverick | DEC | 10-6 |
+Featherweight | Cayden Henschel | Conor Beebe | TF | 15-4 |
+Lightweight | Danny Sabatello | Jacob Schultz | DEC | 12-4 |
