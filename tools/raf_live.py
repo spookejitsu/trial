@@ -9,7 +9,7 @@ except Exception:
     NOW = datetime.datetime.utcnow() - datetime.timedelta(hours=5)
 MO = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"]
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "Accept-Language": "en-US,en;q=0.9"}
-DOMAINS = ("flowrestling.org", "sports.yahoo.com", "yahoo.com/sports", "mmafighting.com", "mmajunkie.usatoday.com", "mmaweekly.com")
+DOMAINS = ("bleacherreport.com", "baschamania.com", "mmamania.com", "flowrestling.org", "sports.yahoo.com", "yahoo.com/sports", "mmafighting.com", "mmajunkie.usatoday.com", "mmaweekly.com")
 METH = r"(?:DEC|MDEC|TF|FALL|VIN\d?|VSU\d?|VPO\d?|VCA|VFA|DQ|FF|FORFEIT|INJ|DEF)"
 log = []
 
@@ -63,6 +63,30 @@ def parse(text, ev):
                 break
     return out
 
+CUE = re.compile(r"\b(wins?|won|beats?|defeats?|def\.|victory|tech(?:nical)? fall|pins?|pinned|submits?|stops?|dominates?|cruises|upsets?|stuns?|decision|finish(?:es|ed)?|loses to|falls to|taps?)\b", re.I)
+def parse_narr(text, ev, have):
+    text = html.unescape(re.sub(r"(?s)<(script|style).*?</\1>", "", text))
+    text = re.sub(r"<[^>]+>", "\n", text)
+    out = {}
+    for line in text.split("\n"):
+        line = line.strip()
+        if not (25 < len(line) < 260) or not CUE.search(line): continue
+        low = line.lower()
+        if re.search(r"\b(vs\.?|versus|will|should|could|expect|preview|odds|prediction)\b", low) and not re.search(r"\b(wins?|beats?|defeats?|def\.)\b", low): continue
+        for i, b in enumerate(ev["bouts"]):
+            if i in have or i in out: continue
+            pa, pb = [low.find(t) for t in (sorted(toks(b["a"]), key=len)[-1], sorted(toks(b["b"]), key=len)[-1])]
+            if pa < 0 or pb < 0: continue
+            passive = re.search(r"loses to|falls to|dropped by|beaten by|taps? to", low)
+            first = "a" if pa < pb else "b"
+            w = ("b" if first == "a" else "a") if passive else first
+            m = "TF" if re.search(r"tech(nical)? fall|\btf\b", low) else "FALL" if re.search(r"\bpin|by fall|submi|taps", low) else "DEC" if re.search(r"decision|\bdec\b|points", low) else "WIN"
+            sc = re.search(r"(\d{1,2})\s*-\s*(\d{1,2})", line)
+            hi, lo = (max(map(int, sc.groups())), min(map(int, sc.groups()))) if sc else (0, 0)
+            out[i] = {"i": i, "w": w, "m": m, "sa": hi if w == "a" else lo, "sb": hi if w == "b" else lo}
+            break
+    return out
+
 def candidates(ev):
     n = re.search(r"RAF\s*(\d+)", ev["name"], re.I)
     parts = [p.strip() for p in ev["name"].split("\u00b7")]
@@ -72,6 +96,9 @@ def candidates(ev):
     if city: qs.append("Real American Freestyle %s live results" % city)
     qs.append("Real American Freestyle live results %s %d" % (MO[ev["md"][0]].title(), ev["md"][1]))
     seen, urls = set(), []
+    if n:
+        for u in ("https://www.baschamania.com/raf-%s/" % n.group(1),):
+            seen.add(u); urls.append(u)
     def add(u):
         u = html.unescape(u)
         if any(d in u for d in DOMAINS) and u not in seen and u.startswith("http"):
@@ -113,7 +140,7 @@ def main():
     for attempt in range(2):
         for u in urls[:8]:
             try:
-                pg = get(u); r = parse(pg, ev); log.append("page %s -> %d results (%d bytes)" % (u, len(r), len(pg)))
+                pg = get(u); r = parse(pg, ev); r2 = parse_narr(pg, ev, r); r = dict(r2, **r); log.append("narr %d" % len(r2)); log.append("page %s -> %d results (%d bytes)" % (u, len(r), len(pg)))
                 tx = html.unescape(re.sub(r"<[^>]+>", "\n", re.sub(r"(?s)<(script|style).*?</\1>", "", pg)))
                 ls = [l.strip() for l in tx.split("\n") if re.search(r"def\.|defeat|wins|won |decision|tech fall|pinn|\b(DEC|TF|FALL)\b|final:", l, re.I) and 15 < len(l.strip()) < 220]
                 log.append("sample: " + " || ".join(ls[:10]))
