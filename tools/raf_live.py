@@ -77,11 +77,18 @@ def candidates(ev):
         if any(d in u for d in DOMAINS) and u not in seen and u.startswith("http"):
             seen.add(u); urls.append(u)
     for q in qs:
-        for src in ("bing", "ddg"):
+        for src in ("bing", "bingweb", "ddg"):
             try:
                 if src == "bing":
                     x = get("https://www.bing.com/news/search?" + urllib.parse.urlencode({"q": q, "format": "rss"}))
                     for l in re.findall(r"<link>(.*?)</link>", x):
+                        l = html.unescape(l)
+                        m = re.search(r"[?&]url=([^&]+)", l)
+                        add(urllib.parse.unquote(m.group(1)) if m else l)
+                elif src == "bingweb":
+                    x = get("https://www.bing.com/search?" + urllib.parse.urlencode({"q": q + " yahoo OR flowrestling", "format": "rss"}))
+                    for l in re.findall(r"<link>(.*?)</link>", x):
+                        l = html.unescape(l)
                         m = re.search(r"[?&]url=([^&]+)", l)
                         add(urllib.parse.unquote(m.group(1)) if m else l)
                 else:
@@ -90,6 +97,7 @@ def candidates(ev):
                 log.append("search %s ok: %s (%d urls)" % (src, q, len(urls)))
             except Exception as e:
                 log.append("search %s failed: %s" % (src, str(e)[:90]))
+    log.append("candidates: " + " | ".join(u[:80] for u in urls[:6]))
     return urls
 
 def main():
@@ -112,11 +120,11 @@ def main():
         if best or attempt: break
         urls = candidates(ev)
     res = [best[k] for k in sorted(best)]
-    new = {"event": ev["name"], "src": bsrc, "results": res, "log": log[-14:]}
+    new = {"event": ev["name"], "src": bsrc, "results": res, "log": log[-18:]}
     cmp = lambda d: json.dumps({k: d.get(k) for k in ("event", "src", "results")}, sort_keys=True)
     if old and cmp(old) == cmp(new) and old.get("log") is not None and not res == []:
         print("unchanged"); return 0
-    new["updated"] = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    new["updated"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     json.dump(new, open("raf-live.json", "w"), indent=1)
     print("wrote", len(res), "results")
     return 0
