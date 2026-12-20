@@ -8,19 +8,99 @@
    "m": "TF",
    "sa": 0,
    "sb": 0,
-   "ev": "Catchweight crossover: Juan Archuleta def. Aljamain Sterling via technical fall"
+   "ev": "Catchweight crossover: Juan Archuleta def. Aljamain Sterling via technical fall (injury)"
+  },
+  {
+   "i": 3,
+   "w": "a",
+   "m": "TF",
+   "sa": 11,
+   "sb": 0,
+   "ev": "Welterweight: Quincy Monday def. David Baev via technical fall, 11-0"
+  },
+  {
+   "i": 4,
+   "w": "b",
+   "m": "TF",
+   "sa": 0,
+   "sb": 11,
+   "ev": "Cruiserweight: Magomed Ramazanov def. Chris Foca via technical fall, 11-0"
+  },
+  {
+   "i": 5,
+   "w": "b",
+   "m": "TF",
+   "sa": 0,
+   "sb": 1,
+   "ev": "Another UFC standout, Raul Rosas Jr. (1-0), was dominant in a quick win over MMA veteran Jimmie Rivera (0-1). Rosas rolled to a technical fall victory in the first period, entertaining the crowd with his dance moves before and after."
+  },
+  {
+   "i": 6,
+   "w": "b",
+   "m": "FALL",
+   "sa": 0,
+   "sb": 0,
+   "ev": "A real back and forth battle between Petriashvili and Hendrickson ends in the third with a pin for the Olympic gold medalist Petriashvili. He came close several times earlier in the match, but finally pinned an exhausted Hendrickson in the "
+  },
+  {
+   "i": 7,
+   "w": "b",
+   "m": "WIN",
+   "sa": 4,
+   "sb": 5,
+   "ev": "Shamil Mamedov holds on to beat Zain Retherford, 5-4"
+  },
+  {
+   "i": 8,
+   "w": "a",
+   "m": "WIN",
+   "sa": 1,
+   "sb": 0,
+   "ev": "Other action on the card saw former UFC bantamweight champion Sean O'Malley (1-0) score a dramatic comeback victory in his promotional debut against former WSOF champ Marlon Moraes (0-2) in the third period."
+  },
+  {
+   "i": 10,
+   "w": "a",
+   "m": "DEC",
+   "sa": 6,
+   "sb": 2,
+   "ev": "A tough battle, but Real Woods holds on to beat Vito Arujau on points, 6-2. Woods is still the champ. Getting on the mic afterwards, he invites new RAF signee Islam Makhachev to come on in for a dance at a date in the future."
+  },
+  {
+   "i": 11,
+   "w": "a",
+   "m": "TF",
+   "sa": 4,
+   "sb": 1,
+   "ev": "Another former UFC bantamweight champ, Merab Dvalishvili (4-1), picked up a quick 11-0 victory over Kenzo Biyong (0-1) via technical fall, as Dvalishvili blanked his man on the scoreboard en route to a win in the first period."
+  },
+  {
+   "i": 12,
+   "w": "a",
+   "m": "WIN",
+   "sa": 2,
+   "sb": 0,
+   "ev": "In the co-main event, Bo Nickal (2-0) won a 9-1 victory over Yoel Romero (1-2) in a match that was delayed six months after Romero missed weight the first time around."
+  },
+  {
+   "i": 13,
+   "w": "a",
+   "m": "TF",
+   "sa": 0,
+   "sb": 0,
+   "ev": "Khamzat Chimaev needed just 42 seconds to beat fellow former UFC champion Rashad Evans via technical fall Saturday night in the RAF 16 main event in Uniondale, New York."
   }
  ],
  "log": [
-  "narr 1",
-  "page https://sports.yahoo.com/wrestling/live/raf-16-live-results-round-by-round-updates-for-tonights-khamzat-chimaev-vs-rashad-evans-card-223000177.html -> 1 results (546326 bytes)",
-  "sample: a 10-0 technical fall victory over former UFC champion Chris Weidman || Catchweight crossover: Juan Archuleta def. Aljamain Sterling via technical fall || Sun, Dec 20, 2026 01:11 AM UTC || Technical fall win for Archuleta. Painfully quick night of work for Sterling. || Sun, Dec 20, 2026 01:08 AM UTC || Sun, Dec 20, 2026 01:04 AM UTC || Sun, Dec 20, 2026 12:48 AM UTC || Sun, Dec 20, 2026 12:43 AM UTC || Sun, Dec 20, 2026 12:38 AM UTC || Sun, Dec 20, 2026 12:31 AM UTC",
-  "entry: Ben Fowlkes / Aljamain Sterling seems to have suffered an injury almost immediately and we're done / We make it one scramble and less than one minute in, and it seems like Sterling might have injured his groin. He tried to give it a go but was clearly in a lot of pain. Archuleta let go and signaled the ref and that will do it. / Technical fall win for Archuleta. Painfully quick night of work for Sterling.",
-  "entry: Ben Fowlkes / Aljamain Sterling vs. Juan Archuleta up first / Long Island's hometown boy and former UFC champ Aljamain Sterling gets a big crowd pop walking out to wrestle the former Bellator champ Archuleta. / This one is a \"catchweight crossover\" and should be an interesting one.",
-  "entry: Ben Fowlkes / Annnnd now we're actually getting started / We should be looking at a total of 14 matches on tonight's slate, but these tend to go pretty quick and they move right on along to the next one. Buckle up. / Advertisement",
-  "entry: Ben Fowlkes / RAF 16 stream getting started now over on Fox Nation / And by getting started, I mean they give us a static shot of the mat with an announcement that the event will start in 15 minutes, at the top of the hour. / In the meantime please enjoy my all-time favorite MMA takedown, courtesy of Yoel Romero.",
-  "entry: Ben Fowlkes / Five former UFC champs on this RAF lineup / Khamzat Chimaev. Rashad Evans. Sean O'Malley. Merab Dvalishvili. Aljamain Sterling. Is that some kind of record? I don't know. Feels like it ought to be some sort of record. / Sun, Dec 20, 2026 12:38 AM UTC",
-  "entry: Ben Fowlkes / Good news! Yoel Romero made the weight this time / We know Bo Nickal is a stickler for his opponents being on weight, so it's a good thing Romero hit the mark. As usual, he looks carved out of stone even at the wizened age of 49. / Advertisement"
+  "narr 11",
+  "page https://sports.yahoo.com/wrestling/live/raf-16-live-results-round-by-round-updates-for-tonights-khamzat-chimaev-vs-rashad-evans-card-223000177.html -> 11 results (633394 bytes)",
+  "sample: Khamzat Chimaev needed just 42 seconds to beat fellow former UFC champion Rashad Evans via technical fall Saturday night in the RAF 16 main event in Uniondale, New York. || In the co-main event, Bo Nickal (2-0) won a 9-1 victory over Yoel Romero (1-2) in a match that was delayed six months after Romero missed weight the first time around. || RAF light heavyweight crossover championship: Khamzat Chimaev def. Rashad Evans via technical fall || Catchweight crossover: Bo Nickal def. Yoel Romero, 9-1 || Lightweight crossover: Merab Dvalishvili def. Kenzo Biyong via technical fall || RAF featherweight championship: Real Woods def. Vito Arujau, 6-2 || Light heavyweight: Abdulrashid Sadulaev def. Trent Hidlay, 11-1 || Lightweight crossover: Sean O'Malley def. Marlon Moraes, 8-7 || Lightweight: Shamil Mamedov def. Zain Retherford, 5-4 || RAF heavyweight championship: Geno Petriashvili def. Wyatt Hendrickson via pinfall",
+  "entry: Ben Fowlkes / And 42 seconds later, it's over / Khamzat Chimaev got Rashad Evans down and then just kept rolling him for points until the match was over. Really did not take very long at all. / You could make an argument about his strength of schedule in RAF, but the fact remains that Chimaev has not surrendered a single point or even seen the second period in one of these wrestling matches. Hard to do much better th",
+  "entry: Ben Fowlkes / It's main event time / Khamzat Chimaev vs. Rashad Evans wrapping up the night now at RAF 16. Just a couple former UFC champs from different MMA eras and generations getting on the wrestling mat together to see what's up. So that's fun. / Sun, Dec 20, 2026 04:18 AM UTC",
+  "entry: Ben Fowlkes / Bo Nickal def. Yoel Romero, 9-1 / Very few fireworks in this one, but Nickal built a lead and had little trouble holding onto it. Romero managed to put one point on the board in the final period to make the final score a little more respectable, but he just didn't do a whole lot in this match. / Advertisement",
+  "entry: Ben Fowlkes / Nickal up 7-0 on Romero headed into the final period / Romero just hasn't done very much so far. Nickal has done just enough and made his opportunities count. / If this were an MMA fight we'd be waiting for a flying knee out of nowhere from Romero. But it's not.",
+  "entry: Ben Fowlkes / Quick reminder about the terror that is Yoel Romero / Did you know he was once (allegedly) attacked by a sword-wielding teammate? But then refused to testify against him in court? But also showed up to every day of the trial to watch from the gallery? / I asked him about that. His reply was \u2026",
+  "entry: Ben Fowlkes / Bo Nickal vs. Yoel Romero up next / Finally we'll get a chance to settle this, now that everyone is on weight. / Romero still looks shredded at the age of 49. Nickal still looks like he has some of the most mangled ears in the game (which is really saying something at an RAF event)."
  ],
- "updated": "2026-12-20T01:14:08Z"
+ "updated": "2026-12-20T05:42:31Z"
 }
