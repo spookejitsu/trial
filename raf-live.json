@@ -1,0 +1,16 @@
+{
+ "event": "RAF 16 \u00b7 Dec 19 \u00b7 Long Island, NY",
+ "src": "",
+ "results": [],
+ "log": [
+  "search bing ok: RAF 16 live results (2 urls)",
+  "search ddg ok: RAF 16 live results (2 urls)",
+  "search bing ok: Real American Freestyle Long Island live results (2 urls)",
+  "search ddg ok: Real American Freestyle Long Island live results (2 urls)",
+  "search bing ok: Real American Freestyle live results Dec 19 (2 urls)",
+  "search ddg ok: Real American Freestyle live results Dec 19 (2 urls)",
+  "page http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b2729dc4d7d47fba852899cae0778c -> 0 results",
+  "page http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b2729dc4d7d47fba852899cae0778c -> 0 results"
+ ],
+ "updated": "2026-12-20T01:05:34Z"
+}
