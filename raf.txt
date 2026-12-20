@@ -139,9 +139,21 @@ Lightweight Crossover | Danny Sabatello | Jacob Schultz | US | US | | | https://
 
 Event: RAF 16 · Dec 19 · Long Island, NY
 Poster: https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ace4cdd93d5da4a8c8b3097_cd.jpeg
-Card: Announced Bouts
-Catchweight Crossover | Bo Nickal | Yoel Romero | US | CU | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9c77de53be5ee43e2e6_6a9abf995722b8734d8ac772_Nickal.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6af3603fd4c8807e07b13b7a_Romero.webp
-Lightweight Crossover | Merab Dvalishvili | Kenzo Biyong | GE | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6af87418e699303789800385_e3wds.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6afb283b3acb67a7867db96b_Athlete-Headshot.webp
+Card: Full Card (fight order, first bout to main event)
+Catchweight Crossover | Aljamain Sterling | Juan Archuleta | US | US |  |  |  | 
+Lightweight Championship | Ridge Lovett | Jacori Teemer | US | US |  |  |  | 
+Catchweight | Jayden James | Tajmuraz Salkazanov | US | SK |  |  |  | 
+Welterweight | Quincy Monday | David Baev | US | RU |  |  |  | 
+Cruiserweight | Chris Foca | Magomed Ramazanov | DO | BG |  |  |  | 
+Lightweight Crossover | Jimmie Rivera | Raul Rosas Jr. | US | MX |  |  |  | 
+Heavyweight Championship | Wyatt Hendrickson | Geno Petriashvili | US | GE |  |  |  | 
+Lightweight | Zain Retherford | Shamil Mamedov | US | BG |  |  |  | 
+Lightweight Crossover | Sean O'Malley | Marlon Moraes | US | BR |  |  |  | 
+Light Heavyweight | Abdulrashid Sadulaev | Trent Hidlay | RU | US |  |  |  | 
+Featherweight Championship | Real Woods | Vito Arujau | US | US |  |  |  | 
+Lightweight Crossover | Merab Dvalishvili | Kenzo Biyong | GE | NL |  |  | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6af87418e699303789800385_e3wds.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6afb283b3acb67a7867db96b_Athlete-Headshot.webp
+Catchweight Crossover | Bo Nickal | Yoel Romero | US | CU |  |  | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9c77de53be5ee43e2e6_6a9abf995722b8734d8ac772_Nickal.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6af3603fd4c8807e07b13b7a_Romero.webp
+Light Heavyweight Crossover Championship | Khamzat Chimaev | Rashad Evans | AE | US |  |  |  | 
 
 Event: RAF 17 · Jan 23 · Charlotte, NC
 Poster: https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6aeb470e432dafde4c39a9d8_eRAF17-Announcement-1_1.webp
