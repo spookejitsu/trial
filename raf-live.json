@@ -7,28 +7,20 @@
    "w": "b",
    "m": "TF",
    "sa": 0,
-   "sb": 0
+   "sb": 0,
+   "ev": "Catchweight crossover: Juan Archuleta def. Aljamain Sterling via technical fall"
   }
  ],
  "log": [
-  "search bingweb ok: Real American Freestyle live results Dec 19 (3 urls)",
-  "search ddg ok: Real American Freestyle live results Dec 19 (3 urls)",
-  "candidates: https://www.baschamania.com/raf-16/ | https://sports.yahoo.com/wrestling/live/raf-16-live-results-round-by-round-updat | https://sports.yahoo.com/wrestling/articles/raf-16-live-stream-results-234500546",
-  "narr 0",
-  "page https://www.baschamania.com/raf-16/ -> 0 results (47708 bytes)",
-  "sample: Updated: Sat, Dec 19 \u00b7 8:12 PM ET",
   "narr 1",
-  "page https://sports.yahoo.com/wrestling/live/raf-16-live-results-round-by-round-updates-for-tonights-khamzat-chimaev-vs-rashad-evans-card-223000177.html -> 1 results (546736 bytes)",
+  "page https://sports.yahoo.com/wrestling/live/raf-16-live-results-round-by-round-updates-for-tonights-khamzat-chimaev-vs-rashad-evans-card-223000177.html -> 1 results (546326 bytes)",
   "sample: a 10-0 technical fall victory over former UFC champion Chris Weidman || Catchweight crossover: Juan Archuleta def. Aljamain Sterling via technical fall || Sun, Dec 20, 2026 01:11 AM UTC || Technical fall win for Archuleta. Painfully quick night of work for Sterling. || Sun, Dec 20, 2026 01:08 AM UTC || Sun, Dec 20, 2026 01:04 AM UTC || Sun, Dec 20, 2026 12:48 AM UTC || Sun, Dec 20, 2026 12:43 AM UTC || Sun, Dec 20, 2026 12:38 AM UTC || Sun, Dec 20, 2026 12:31 AM UTC",
   "entry: Ben Fowlkes / Aljamain Sterling seems to have suffered an injury almost immediately and we're done / We make it one scramble and less than one minute in, and it seems like Sterling might have injured his groin. He tried to give it a go but was clearly in a lot of pain. Archuleta let go and signaled the ref and that will do it. / Technical fall win for Archuleta. Painfully quick night of work for Sterling.",
   "entry: Ben Fowlkes / Aljamain Sterling vs. Juan Archuleta up first / Long Island's hometown boy and former UFC champ Aljamain Sterling gets a big crowd pop walking out to wrestle the former Bellator champ Archuleta. / This one is a \"catchweight crossover\" and should be an interesting one.",
   "entry: Ben Fowlkes / Annnnd now we're actually getting started / We should be looking at a total of 14 matches on tonight's slate, but these tend to go pretty quick and they move right on along to the next one. Buckle up. / Advertisement",
   "entry: Ben Fowlkes / RAF 16 stream getting started now over on Fox Nation / And by getting started, I mean they give us a static shot of the mat with an announcement that the event will start in 15 minutes, at the top of the hour. / In the meantime please enjoy my all-time favorite MMA takedown, courtesy of Yoel Romero.",
   "entry: Ben Fowlkes / Five former UFC champs on this RAF lineup / Khamzat Chimaev. Rashad Evans. Sean O'Malley. Merab Dvalishvili. Aljamain Sterling. Is that some kind of record? I don't know. Feels like it ought to be some sort of record. / Sun, Dec 20, 2026 12:38 AM UTC",
-  "entry: Ben Fowlkes / Good news! Yoel Romero made the weight this time / We know Bo Nickal is a stickler for his opponents being on weight, so it's a good thing Romero hit the mark. As usual, he looks carved out of stone even at the wizened age of 49. / Advertisement",
-  "narr 0",
-  "page https://sports.yahoo.com/wrestling/articles/raf-16-live-stream-results-234500546.html -> 0 results (498788 bytes)",
-  "sample: (Sat., Dec. 19 2026) for its final wrestling event of the year with"
+  "entry: Ben Fowlkes / Good news! Yoel Romero made the weight this time / We know Bo Nickal is a stickler for his opponents being on weight, so it's a good thing Romero hit the mark. As usual, he looks carved out of stone even at the wizened age of 49. / Advertisement"
  ],
- "updated": "2026-12-20T01:13:00Z"
+ "updated": "2026-12-20T01:14:08Z"
 }
