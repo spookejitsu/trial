@@ -83,7 +83,7 @@ def parse_narr(text, ev, have):
             m = "TF" if re.search(r"tech(nical)? fall|\btf\b", low) else "FALL" if re.search(r"\bpin|by fall|submi|taps", low) else "DEC" if re.search(r"decision|\bdec\b|points", low) else "WIN"
             sc = re.search(r"(\d{1,2})\s*-\s*(\d{1,2})", line)
             hi, lo = (max(map(int, sc.groups())), min(map(int, sc.groups()))) if sc else (0, 0)
-            out[i] = {"i": i, "w": w, "m": m, "sa": hi if w == "a" else lo, "sb": hi if w == "b" else lo}
+            out[i] = {"i": i, "w": w, "m": m, "sa": hi if w == "a" else lo, "sb": hi if w == "b" else lo, "ev": line[:240]}
             break
     return out
 
