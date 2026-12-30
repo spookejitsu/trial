@@ -1837,7 +1837,7 @@ function nhlHTML(){if(!HKG)return`<div class="slide"><div class="wc">${HKSTAT||"
   sset(lb,listH());
   if(DG)sset(cb,'<iframe src="'+embSrc(DG.x)+'" style="position:absolute;left:0;top:0;width:1000px;height:'+Math.round(1000*790/760)+'px;border:0;transform:scale(.76);transform-origin:0 0;pointer-events:none;background:#000" title="Live game"></iframe><button data-dg="x" aria-label="Close" style="position:absolute;right:16px;bottom:14px;z-index:4;background:#000b;color:#fff;border:3px solid #fff;border-radius:12px;font:800 28px system-ui;padding:6px 22px">\u2715 BACK</button><button data-fsv="1" aria-label="Toggle full screen game view" style="position:absolute;right:196px;bottom:14px;z-index:4;background:#000b;color:#fff;border:3px solid #38d0ff;border-radius:12px;font:800 28px system-ui;padding:6px 22px"><span class="fso">\u26F6 FULL SCREEN</span><span class="fsx">\u26F6 SMALLER</span></button><div style="position:absolute;left:14px;bottom:14px;z-index:4;display:flex;gap:8px">'+fiR(DG.x).filter(r=>r.k).map(r=>'<button data-rd="'+r.k+'" data-rs="'+q2(r.ab+" \u2022 "+r.s)+'" style="background:#000b;color:#fff;border:3px solid #ffb25a;border-radius:12px;font:800 24px system-ui;padding:9px 9px">\uD83D\uDCFB '+X2(r.ab)+"</button>").join("")+"</div>");
   else sset(cb,heroH());
-  {const q=$("#dkS").style;q.setProperty("--fw",W/sc+"px");q.setProperty("--fh",H/sc+"px");q.setProperty("--vw",W+"px");q.setProperty("--vh",H+"px");q.setProperty("--fs",1/sc)}el.classList.toggle("ice",DK&&ICE());tank();if(!DG)DGF=false;el.classList.toggle("dgf",DGF);cb.style.setProperty("--fw",W/sc+"px");cb.style.setProperty("--fh",H/sc+"px");cb.style.setProperty("--vw",W+"px");cb.style.setProperty("--vh",H+"px");cb.style.setProperty("--fs",1/sc);
+  {const q=$("#dkS").style;q.setProperty("--fw",W/sc+"px");q.setProperty("--fh",H/sc+"px");q.setProperty("--vw",W+"px");q.setProperty("--vh",H+"px");q.setProperty("--fs",1/sc)}el.classList.toggle("ice",DK&&ICE());el.style.setProperty("--gf",P.gh==null?"none":"hue-rotate("+(P.gh-205)+"deg) saturate(1.9)");el.style.setProperty("--ga",P.gh==null?"#d4f1ff":"hsl("+P.gh+",100%,88%)");el.style.setProperty("--gs",P.gh==null?"#bfe8ff":"hsl("+P.gh+",90%,80%)");tank();if(!DG)DGF=false;el.classList.toggle("dgf",DGF);cb.style.setProperty("--fw",W/sc+"px");cb.style.setProperty("--fh",H/sc+"px");cb.style.setProperty("--vw",W+"px");cb.style.setProperty("--vh",H+"px");cb.style.setProperty("--fs",1/sc);
   sset(rb,wxH());cdTick();el.classList.toggle("dkn",cur().d===0);
   const r=rb.getBoundingClientRect(),b=$("#ncbg"),g=Math.round(r.left)+"|"+Math.round(r.top)+"|"+Math.round(r.width)+"|"+Math.round(r.height);if(r.width&&b.dataset.g!==g){b.dataset.g=g;b.style.left=r.left+"px";b.style.top=r.top+"px";b.style.width=r.width+"px";b.style.height=r.height+"px";if(cv){size();build()}}}
  /* ===== Ocean clock: the same live data as the dock, inside glass bubbles over a moving reef. Stage is 2048x1152 ===== */
@@ -1945,6 +1945,8 @@ function nhlHTML(){if(!HKG)return`<div class="slide"><div class="wc">${HKSTAT||"
  (function(){const L=$("#dkL");if(!L)return;L.addEventListener("pointerdown",e=>{swp.x=e.clientX;swp.y=e.clientY;swp.on=1});const end=e=>{if(!swp.on)return;swp.on=0;const dx=e.clientX-swp.x,dy=e.clientY-swp.y,ax=Math.abs(dx),ay=Math.abs(dy);if(Math.max(ax,ay)>45){swp.t=Date.now();dkPg((ay>ax?dy:dx)<0?1:-1)}};L.addEventListener("pointerup",end);L.addEventListener("pointercancel",()=>{swp.on=0});
   L.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>10){e.preventDefault();if(Date.now()-swp.t>350){swp.t=Date.now();dkPg(e.deltaY>0?1:-1)}}},{passive:false})})();
  el.addEventListener("click",e=>{if(Date.now()-swp.t<400){e.stopPropagation();e.preventDefault();return}const g=e.target.closest("[data-pg]");if(g&&DK){e.stopPropagation();dkPg(+g.dataset.pg);showUi();return}const c=e.target.closest("[data-nc=dock]");if(c){e.stopPropagation();open(true)}},true);
+ window.setGet=()=>({dk:DK&&el.classList.contains("show"),on:el.classList.contains("show"),sk:ICE()?"ice":"neon",ck:DK?NM:P.m,gh:P.gh==null?null:P.gh,hue:P.hue,b:P.b,h24:P.h24,sec:P.sec});
+ window.setPut=(k,v)=>{if(k==="sk"){P.sk=v;if(!DK||!el.classList.contains("show"))open(true)}else if(k==="ck"){NM=v;if(DK||!el.classList.contains("show")){save();open(false)}else{P.m=v;P.w=v==="sc"}pk=""}else P[k]=v;save();if(el.classList.contains("show")){draw();if(P.w||P.m==="st")fxStart()}};
  async function lock(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
  function open(dk){tankFull(false);DK=dk===true;DG=null;DGF=false;el.classList.remove("dgf");if(DK){P.m="st";P.w=false}else{P.m=NM;P.w=NM==="sc"}ocLive(null);pk="";el.classList.add("show");wx().then(()=>{draw();fxStart()});draw();fxStart();clearInterval(tm);tm=setInterval(()=>{draw();wx().then(draw)},1000);lock();showUi()}
  function close(){tankFull(false);DK=false;DG=null;DGF=false;el.classList.remove("dgf");P.m=NM;P.w=NM==="sc";el.classList.remove("show","ui","st");clearInterval(tm);cancelAnimationFrame(raf);raf=0;try{wl&&wl.release()}catch(e){}wl=null}
@@ -1982,7 +1984,7 @@ g.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return
  else if(a==="clock"){window.openClock&&window.openClock()}else if(a==="dock"){window.openDock&&window.openDock()}setTimeout(sync,50)},true);
 const tb=$$("gtab");function hide(){clearTimeout(T);B.classList.remove("gbv")}
 if(tb)tb.addEventListener("click",e=>{e.stopPropagation();show()},true);
-let sw=null;document.addEventListener("pointerdown",e=>{sync();if(!onHome()&&B.classList.contains("gbv")&&!e.target.closest("#gbar,#gtab"))hide();sw=e.clientX>innerWidth-48?{x:e.clientX,y:e.clientY}:null},true);
+let sw=null;document.addEventListener("pointerdown",e=>{sync();if(!onHome()&&B.classList.contains("gbv")&&!e.target.closest("#gbar,#gtab,#setp"))hide();sw=e.clientX>innerWidth-48?{x:e.clientX,y:e.clientY}:null},true);
 document.addEventListener("pointermove",e=>{if(sw&&!onHome()&&sw.x-e.clientX>36&&Math.abs(e.clientY-sw.y)<90){sw=null;show()}},true);
 document.addEventListener("pointerup",()=>{sw=null},true);
 document.addEventListener("keydown",e=>{if(!onHome()&&e.key==="ArrowLeft")show()},true);
@@ -2030,88 +2032,8 @@ plan(8+Math.random()*30);window.ufoFly=fly})();</script><div id="bgl"><iframe id
 #rmt .lt .sw.on{background:#f5b82e;color:#111;border-color:#ffd978}
 #rmt .lt.off input[type=range]{opacity:.35}
 </style>
-<div id="rmt" aria-label="Remote control"><div class="rh"><b>REMOTE</b><button id="rmGear">⚙ Setup</button><button id="rmX">✕ Close</button></div><div class="rtabs"><button data-t="sam" class="on">Samsung TV</button><button data-t="sony">Family room TV</button><button data-t="lt">Lights</button></div><div class="rb" id="rmB"></div></div>
-<script>(function(){
-const $=s=>document.querySelector(s),R=$("#rmt"),B=$("#rmB");
-const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let C=Object.assign({sam:{ip:"",tok:""},ha:{url:"",tok:"",tv:""},tab:"sam"},LSg("fn_rmt",{}));C.sam=C.sam||{ip:"",tok:""};C.ha=C.ha||{url:"",tok:"",tv:""};
-const save=()=>LSs("fn_rmt",C),esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let tab=C.tab||"sam",showSet=false,ws=null,wsOk=false,msg="",msgC="",lights=[],remotes=[],haOk=false,rep=null;
-const SAM={up:"KEY_UP",down:"KEY_DOWN",left:"KEY_LEFT",right:"KEY_RIGHT",ok:"KEY_ENTER",back:"KEY_RETURN",home:"KEY_HOME",menu:"KEY_MENU",info:"KEY_INFO",vup:"KEY_VOLUP",vdn:"KEY_VOLDOWN",mute:"KEY_MUTE",cup:"KEY_CHUP",cdn:"KEY_CHDOWN",pwr:"KEY_POWER",src:"KEY_SOURCE",play:"KEY_PLAY",pause:"KEY_PAUSE",rw:"KEY_REWIND",ff:"KEY_FF",guide:"KEY_GUIDE"};
-const SON={up:"Up",down:"Down",left:"Left",right:"Right",ok:"Confirm",back:"Return",home:"Home",menu:"Options",info:"Display",vup:"VolumeUp",vdn:"VolumeDown",mute:"Mute",cup:"ChannelUp",cdn:"ChannelDown",pwr:"Power",src:"Input",play:"Play",pause:"Pause",rw:"Rewind",ff:"Forward",guide:"GGuide"};
-const REP={vup:1,vdn:1,cup:0,cdn:0,up:1,down:1,left:1,right:1};
-function pad(){const b=(k,t,c)=>`<button data-k="${k}" class="${c||""}">${t}</button>`;
-return`<div class="rp"><div class="rc row3">${b("pwr","⏻","pw")}${b("src","INPUT")}${b("mute","🔇")}</div></div><div class="rp" style="margin-top:14px"><div class="rc dp"><span></span>${b("up","▲")}<span></span>${b("left","◀")}${b("ok","OK","ok")}${b("right","▶")}<span></span>${b("down","▼")}<span></span></div>
-<div class="rc vc">${b("vup","VOL +")}${b("cup","CH +")}${b("vdn","VOL −")}${b("cdn","CH −")}</div>
-<div class="rc row3">${b("back","⮌ BACK")}${b("home","⌂ HOME")}${b("menu","MENU")}${b("rw","⏪")}${b("play","▶/❚❚")}${b("ff","⏩")}${b("info","INFO")}${b("guide","GUIDE")}${b("pause","❚❚")}</div></div>`}
-function stat(){return`<div class="rst ${msgC}" id="rmS">${esc(msg)}</div>`}
-function setS(m,c){msg=m;msgC=c||"";const e=$("#rmS");if(e){e.textContent=m;e.className="rst "+(c||"")}}
-/* ---------- Samsung ---------- */
-function samConnect(){if(!C.sam.ip){return}try{ws&&ws.close()}catch(e){}wsOk=false;setS("Connecting to the TV…","");
- let u="wss://"+C.sam.ip.trim()+":8002/api/v2/channels/samsung.remote.control?name="+btoa("Combat Companion")+(C.sam.tok?"&token="+encodeURIComponent(C.sam.tok):"");
- let w;try{w=new WebSocket(u)}catch(e){setS("Could not open a connection: "+e.message,"er");return}ws=w;
- const to=setTimeout(()=>{if(!wsOk&&ws===w){setS("No answer. Check the TV is on, the IP is right, and you trusted the TV certificate (Setup).","er");try{w.close()}catch(e){}}},9000);
- w.onmessage=ev=>{let j;try{j=JSON.parse(ev.data)}catch(e){return}
-  if(j.event==="ms.channel.connect"){wsOk=true;clearTimeout(to);if(j.data&&j.data.token){C.sam.tok=j.data.token;save()}setS("Connected","ok")}
-  else if(j.event==="ms.channel.unauthorized"){clearTimeout(to);setS("The TV refused. Accept the prompt on the TV, or allow this device in the TV's External Device Manager.","er")}
-  else if(j.event==="ms.channel.timeOut"){setS("The TV timed out waiting for you to allow the connection.","er")}};
- w.onerror=()=>{if(ws===w&&!wsOk){clearTimeout(to);setS("Can't reach the TV. Open Setup and use step 1 to trust its certificate.","er")}};
- w.onclose=()=>{if(ws===w){wsOk=false;if(msgC==="ok")setS("Disconnected. Tap a button to reconnect.","")}}}
-function samKey(k){const code=SAM[k];if(!code)return;
- if(!ws||ws.readyState!==1||!wsOk){if(!C.sam.ip){showSet=true;draw();return}samConnect();return}
- try{ws.send(JSON.stringify({method:"ms.remote.control",params:{Cmd:"Click",DataOfCmd:code,Option:"false",TypeOfRemote:"SendRemoteKey"}}))}catch(e){setS("Send failed. Reconnecting…","er");samConnect()}}
-/* ---------- Home Assistant ---------- */
-async function ha(path,opt){const h=C.ha,url=h.url.replace(/\/+$/,"");
- const r=await fetch(url+path,Object.assign({headers:{Authorization:"Bearer "+h.tok,"Content-Type":"application/json"}},opt||{}));
- if(!r.ok)throw new Error("HTTP "+r.status);const t=await r.text();return t?JSON.parse(t):null}
-async function haLoad(){if(!C.ha.url||!C.ha.tok){haOk=false;return}
- try{setS("Loading from Home Assistant…","");const st=await ha("/api/states");haOk=true;
-  lights=st.filter(s=>s.entity_id.startsWith("light.")).map(s=>({id:s.entity_id,n:s.attributes.friendly_name||s.entity_id,on:s.state==="on",br:s.attributes.brightness,dim:(s.attributes.supported_color_modes||[]).some(m=>m!=="onoff")}));
-  remotes=st.filter(s=>s.entity_id.startsWith("remote.")).map(s=>({id:s.entity_id,n:s.attributes.friendly_name||s.entity_id}));
-  if(!C.ha.tv&&remotes.length){const g=remotes.find(r=>/bravia|sony/i.test(r.id+r.n));C.ha.tv=(g||remotes[0]).id;save()}
-  setS("Connected to Home Assistant · "+lights.length+" lights","ok")}
- catch(e){haOk=false;setS("Can't reach Home Assistant ("+e.message+"). It needs an https address, and your app's web address must be allowed in its CORS setting.","er")}
- if(R.classList.contains("show"))draw(true)}
-async function haCall(dom,svc,data){try{await ha("/api/services/"+dom+"/"+svc,{method:"POST",body:JSON.stringify(data||{})});return true}catch(e){setS("Command failed: "+e.message,"er");return false}}
-function sonyKey(k){const c=SON[k];if(!c)return;if(!haOk||!C.ha.tv){showSet=true;draw();return}haCall("remote","send_command",{entity_id:C.ha.tv,command:c})}
-/* ---------- drawing ---------- */
-function setupHTML(){
- if(tab==="sam")return`<div class="set"><b>Samsung TV setup</b><br>1. Find the TV's IP: on the TV, Settings › General › Network › Network Status › IP Settings.<br>2. Tap <b>Trust TV</b> below, accept the browser's certificate warning for the TV, then come back here.<br>3. Tap <b>Connect</b> and press <b>Allow</b> on the TV when it asks.<br>Tip: give the TV a fixed address in your router so the IP doesn't change.<input id="samIp" inputmode="decimal" placeholder="TV IP, e.g. 192.168.1.50" value="${esc(C.sam.ip)}"><div class="acts"><button class="btn" id="samTrust">1 · Trust TV</button><button class="btn pri" id="samGo">2 · Save and connect</button><button class="btn" id="samForget">Forget pairing</button></div></div>`;
- return`<div class="set"><b>Home Assistant (for the Sony TV and the lights)</b><br>A web page can't talk straight to a Sony TV or most smart lights, so this uses your Home Assistant as the go-between. In Home Assistant: create a <b>long-lived access token</b> (your profile page), add the Sony Bravia integration and your light brand's integration, and add this to its configuration: <b>http: cors_allowed_origins: [ "your app's web address" ]</b>. Use an https address (for example Nabu Casa).<input id="haUrl" placeholder="https://your-home-assistant-address" value="${esc(C.ha.url)}"><input id="haTok" type="password" placeholder="Long-lived access token" value="${esc(C.ha.tok)}">${remotes.length?`<div>Sony TV remote entity:</div><select id="haTv" style="width:100%;padding:10px;border-radius:10px;background:#05060a;color:#fff;border:1px solid #ffffff30;font:inherit">${remotes.map(r=>`<option value="${esc(r.id)}"${r.id===C.ha.tv?" selected":""}>${esc(r.n)} (${esc(r.id)})</option>`).join("")}</select>`:""}<div class="acts"><button class="btn pri" id="haGo">Save and connect</button></div></div>`}
-function draw(keep){
- R.querySelectorAll(".rtabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
- let h=stat();
- if(showSet)h+=setupHTML();
- if(tab==="sam"){if(!C.sam.ip&&!showSet)h+=`<div class="set">Tap <b>⚙ Setup</b> to connect your Samsung TV.</div>`;h+=pad()}
- else if(tab==="sony"){if((!haOk||!C.ha.tv)&&!showSet)h+=`<div class="set">The family room Sony TV needs Home Assistant. Tap <b>⚙ Setup</b>.</div>`;h+=pad()}
- else{if(!haOk&&!showSet)h+=`<div class="set">Lights need Home Assistant. Tap <b>⚙ Setup</b>.</div>`;
-  if(haOk){h+=`<div class="rp" style="margin-bottom:6px"><button class="btn" data-l="allon">All on</button><button class="btn" data-l="alloff">All off</button><button class="btn" data-l="ref">↻ Refresh</button></div>`;
-   h+=lights.map(l=>`<div class="lt ${l.on?"":"off"}"><div class="nm">${esc(l.n)}</div>${l.dim?`<input type="range" min="1" max="100" value="${l.br?Math.round(l.br/2.55):100}" data-b="${esc(l.id)}">`:`<span style="flex:1"></span>`}<button class="sw ${l.on?"on":""}" data-t="${esc(l.id)}">${l.on?"ON":"OFF"}</button></div>`).join("")||`<div class="set">No lights found in Home Assistant.</div>`}}
- B.innerHTML=h}
-/* ---------- events ---------- */
-function pick(t){tab=t;C.tab=t;save();showSet=false;if(t==="sam"){draw();if(C.sam.ip&&!wsOk)samConnect();else setS(wsOk?"Connected":"","ok")}else{draw();if(C.ha.url&&C.ha.tok){haLoad()}else setS("","")}}
-R.querySelector(".rtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(b.dataset.t)});
-$("#rmGear").addEventListener("click",()=>{showSet=!showSet;draw()});
-$("#rmX").addEventListener("click",()=>close());
-function keyFor(k){(tab==="sam"?samKey:sonyKey)(k)}
-B.addEventListener("pointerdown",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;keyFor(k);if(REP[k]){clearInterval(rep);rep=setTimeout(()=>{rep=setInterval(()=>keyFor(k),140)},380)}});
-["pointerup","pointercancel","pointerleave","contextmenu"].forEach(t=>B.addEventListener(t,()=>{clearTimeout(rep);clearInterval(rep);rep=null},true));
-B.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
- if(t.id==="samTrust"){const ip=$("#samIp").value.trim();if(!ip)return setS("Enter the TV IP first.","er");C.sam.ip=ip;save();window.open("https://"+ip+":8002/","_blank");return}
- if(t.id==="samGo"){C.sam.ip=$("#samIp").value.trim();save();showSet=false;draw();samConnect();return}
- if(t.id==="samForget"){C.sam.tok="";save();setS("Pairing cleared.","");return}
- if(t.id==="haGo"){C.ha.url=$("#haUrl").value.trim();C.ha.tok=$("#haTok").value.trim();const s=$("#haTv");if(s)C.ha.tv=s.value;save();showSet=false;draw();haLoad();return}
- if(t.dataset.t&&!t.closest(".rtabs")){const l=lights.find(x=>x.id===t.dataset.t);if(!l)return;l.on=!l.on;draw();await haCall("light",l.on?"turn_on":"turn_off",{entity_id:l.id});setTimeout(haLoad,500);return}
- if(t.dataset.l){const a=t.dataset.l;if(a==="ref")return haLoad();const ids=lights.map(l=>l.id);if(!ids.length)return;lights.forEach(l=>l.on=a==="allon");draw();await haCall("light",a==="allon"?"turn_on":"turn_off",{entity_id:ids});setTimeout(haLoad,600)}});
-let bt=null;B.addEventListener("input",e=>{const r=e.target.closest("input[data-b]");if(!r)return;clearTimeout(bt);const id=r.dataset.b,v=+r.value;bt=setTimeout(()=>haCall("light","turn_on",{entity_id:id,brightness_pct:v}),180)});
-function open(){R.classList.add("show");draw();pick(tab)}
-function close(){R.classList.remove("show");clearInterval(rep);try{ws&&ws.close()}catch(e){}ws=null;wsOk=false}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&R.classList.contains("show"))close()});
-const hb=document.createElement("button");hb.className="hrmt";hb.id="hrmt";hb.setAttribute("aria-label","Open remote control");hb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#d8ccff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.6" fill="#d8ccff"/><path d="M10 12h4M12 10v4M10 17h4"/></svg>';
-hb.addEventListener("click",e=>{e.stopPropagation();e.preventDefault();open()});
-const hm=document.getElementById("home");(document.getElementById("gbar")||hm).appendChild(hb);
-window.openRemote=open;
-})();</script>
+
+
 <script>(function(){const m=(location.search.match(/[?&]embed=([^&]+)/)||[])[1];if(!m)return;const q=decodeURIComponent(m).split(":"),a=q[0],id=q[1];document.documentElement.classList.add("emb");
 setTimeout(async()=>{try{const pick=async(L,ld,P)=>{await ld();const g=L().find(x=>String(x.id)===String(id));return g};
 if(a==="nba"){BL.cust=false;BL.ev=[];await bbLg();const g=BL.ev.find(x=>String(x.id)===String(id));if(g){BPIN={id:g.id,g};BVIEW="game";BG=null;BS=null;BSTAT="";go("nba")}}
@@ -2167,7 +2089,7 @@ else{if((a==="raf"||a==="bjj")&&(location.search.match(/[?&]ev=([^&]+)/)||[])[1]
 .ocb{position:absolute;right:16px;bottom:14px;display:flex;gap:10px}.ocb button{background:#00121fdd;color:#fff;border:2px solid #8df3ff;border-radius:22px;font:800 19px system-ui;padding:10px 18px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.ocg{animation:none}}
 /* ===== Ice glass ===== */
-#icbg{display:none;position:absolute;inset:0;overflow:hidden;background:#060c16;opacity:min(1,calc(.12 + var(--o)))}#nclock.ice #icbg{display:block}#nclock.ice.dgf #icbg,#nclock.ice.ftf #icbg{display:none}
+#icbg{display:none;position:absolute;inset:0;overflow:hidden;background:#060c16;opacity:min(1,calc(.12 + var(--o)))}#nclock.ice #icbg{display:block;filter:var(--gf,none)}#nclock.ice.dgf #icbg,#nclock.ice.ftf #icbg{display:none}
 #icbg i{position:absolute;inset:-14%;background:url(glass/ice1.jpg) 50% 50%/cover;animation:ica 74s ease-in-out infinite alternate;will-change:transform}#icbg i+i{background-image:url(glass/ice2.jpg);animation:icb 47s ease-in-out infinite alternate;will-change:transform,opacity}
 @keyframes ica{from{transform:translate(-5%,-3%) scale(1)}to{transform:translate(5%,4%) scale(1.12)}}@keyframes icb{from{transform:translate(5%,3%) scale(1.1);opacity:.05}to{transform:translate(-5%,-4%) scale(1);opacity:.95}}
 #nclock.ice #ncst .dkP,#nclock.ice #ncst .dkH{background:linear-gradient(155deg,#ffffff26,#ffffff0d 40%,#00000059);border:1.5px solid #ffffff4a!important;border-radius:28px;box-shadow:0 26px 60px #0009,inset 0 1.5px 0 #ffffff85,inset 0 0 50px #cdeaff17!important}
@@ -2177,11 +2099,20 @@ else{if((a==="raf"||a==="bjj")&&(location.search.match(/[?&]ev=([^&]+)/)||[])[1]
 #nclock.ice #ncst .dkS [data-d][style*="solid #ff4545"]{border-color:#ff9aa399!important}#nclock.ice #ncst .dkS [data-d][style*="solid #ff9a3d"]{border-color:#e6f7ff!important;box-shadow:0 0 26px #bfe8ff66,inset 0 1px 0 #ffffff99!important}
 #nclock.ice #ncst .dkS [style*="#0a1128"],#nclock.ice #ncst .dkS [style*="6,20,14"],#nclock.ice #ncst .dkS [style*="#0a1620"],#nclock.ice #ncst .dkS [style*="42,26,8"]{background:linear-gradient(160deg,#ffffff20,#ffffff0a)!important;border:1.5px solid #ffffff33!important;border-radius:18px!important}
 #nclock.ice #ncst .dkS button[data-rd][style*="#2a1a08"]{background:linear-gradient(#ffc98a3d,#ffb25a1f)!important;border:1.5px solid #ffd7a6a6!important;border-radius:13px!important}
-#nclock.ice #ncst .dkS [style*="color:#38d0ff"],#nclock.ice #ncst .dkS [style*="color:#8fb6ff"],#nclock.ice #ncst .dkS [style*="color:#7fd4ff"],#nclock.ice #ncst .dkS [style*="color:#46a6ff"]{color:#d4f1ff!important}#nclock.ice #ncst .dkS [style*="color:#3dff7a"]{color:#d4f1ff!important}#nclock.ice #ncst .dkS svg [stroke="#38d0ff"],#nclock.ice #ncst .dkS svg [stroke="#8fb6ff"],#nclock.ice #ncst .dkS svg[stroke="#8fb6ff"],#nclock.ice #ncst .dkS svg[stroke="#38d0ff"]{stroke:#bfe8ff!important}
+#nclock.ice #ncst .dkS [style*="color:#38d0ff"],#nclock.ice #ncst .dkS [style*="color:#8fb6ff"],#nclock.ice #ncst .dkS [style*="color:#7fd4ff"],#nclock.ice #ncst .dkS [style*="color:#46a6ff"]{color:var(--ga)!important}#nclock.ice #ncst .dkS [style*="color:#3dff7a"]{color:var(--ga)!important}#nclock.ice #ncst .dkS svg [stroke="#38d0ff"],#nclock.ice #ncst .dkS svg [stroke="#8fb6ff"],#nclock.ice #ncst .dkS svg[stroke="#8fb6ff"],#nclock.ice #ncst .dkS svg[stroke="#38d0ff"]{stroke:var(--gs)!important}
 #nclock.ice #ncst .dkS [data-cd]{border-color:#ffffff40!important}#nclock.ice #ncst .dkS [style*="color:#6f7fa8"],#nclock.ice #ncst .dkS [style*="color:#9fb0e8"],#nclock.ice #ncst .dkS [style*="color:#aab7da"]{color:#c9d8ea!important}
 #nclock.ice #dkF{border:1.5px solid #ffffff66;border-radius:20px;box-shadow:0 0 34px #6fd6ff3d}#nclock.ice.ftf #dkF{border:0;border-radius:0}#nclock.ice.dgf #ncst .dkC{border:0!important;border-radius:0;background:#000}
 #nclock.ice.st #ncbg{border-radius:28px;filter:none!important;opacity:calc(.35 + var(--o)*.65)}#nclock.ice.st #ncsc{opacity:.30}
 @media(prefers-reduced-motion:reduce){#icbg i{animation:none}}
+#nclock .ctl{display:none!important}#setb{flex:none;border:0;background:none;color:#d8e6ff;cursor:pointer;padding:0 .4vw;display:flex;flex-direction:column;align-items:center;gap:.5vh;font:700 clamp(9px,1.7vh,15px) system-ui;letter-spacing:.06em;min-width:56px}#setb svg{width:clamp(26px,5.4vh,44px);height:clamp(26px,5.4vh,44px)}html.emb #setp{display:none!important}
+#setp{position:fixed;inset:0;z-index:90;visibility:hidden;transition:visibility 0s .35s}#setp.on{visibility:visible;transition:none}#setp .bk{position:absolute;inset:0;background:#00060f;opacity:0;transition:opacity .35s}#setp.on .bk{opacity:.18}
+#setp .sh{position:absolute;right:0;top:0;bottom:0;width:min(470px,94vw);transform:translateX(104%);transition:transform .35s cubic-bezier(.2,.8,.2,1);background:linear-gradient(160deg,#1d2c40f5,#0b121ef8);border-left:1.5px solid #ffffff4a;border-radius:28px 0 0 28px;box-shadow:-20px 0 60px #000a;color:#f0f7ff;font:500 16px system-ui,Roboto,sans-serif;padding:18px 22px 26px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#setp.on .sh{transform:none}
+#setp h3{margin:0;font-size:24px;font-weight:700}#setp .hd{display:flex;align-items:center;justify-content:space-between}#setp h4{margin:20px 0 9px;font-size:16px;font-weight:700;color:#bfe3ff}
+#setp button{font:600 15px system-ui,Roboto,sans-serif;color:#f0f7ff;background:#ffffff14;border:1.5px solid #ffffff38;border-radius:14px;min-height:50px;padding:0 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}#setp button.on{border-color:#8fe6ff;background-color:#4fc8ff38;box-shadow:0 0 16px #4fc8ff55}
+#setp .rw{display:flex;gap:10px}#setp .rw>*{flex:1 1 0;min-width:0}#setp .pc{height:104px;padding:0;overflow:hidden;position:relative;background:50% 50%/cover}#setp .pc span{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 7px;background:linear-gradient(transparent,#000c);text-align:center}
+#setp input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;border-radius:15px;margin:0;border:1.5px solid #ffffff66;outline:none;background:linear-gradient(90deg,hsl(0,85%,60%),hsl(45,90%,58%),hsl(90,75%,52%),hsl(140,75%,50%),hsl(185,85%,52%),hsl(215,90%,62%),hsl(265,85%,66%),hsl(310,85%,62%),hsl(360,85%,60%));touch-action:none}
+#setp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:42px;border-radius:50%;background:#fff;border:4px solid #14263a;box-shadow:0 2px 10px #000a}#setp input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:#fff;border:4px solid #14263a}
+#setp .sl{display:flex;gap:12px;align-items:center;margin-top:12px;min-height:50px}#setp .sl button{flex:none}#setp .sl input{flex:1;min-width:0}
 #dkF{position:absolute;left:59px;top:757px;width:498px;height:228px;z-index:3;border:3px solid #2fb8d8;border-radius:12px;overflow:hidden;box-sizing:border-box;background:#04202f url(fish/water.jpg) 50% 100%/cover;box-shadow:0 0 18px #2fb8d855}
 #dkF iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none}
 #dkF .fto{position:absolute;inset:0;width:100%;height:100%;background:none;border:0;cursor:pointer}
@@ -2269,4 +2200,18 @@ else{if((a==="raf"||a==="bjj")&&(location.search.match(/[?&]ev=([^&]+)/)||[])[1]
 .rfg+.rfg{border-left:2px solid #3d5bb855}.rfs.gold .rfg+.rfg{border-left-color:#c79a3a99}
 .rfg b{font-size:56px;font-weight:800;min-width:90px;text-align:center}.rfg span{font-size:26px;letter-spacing:.12em;color:#9fb0e0}
 </style>
-</body></html>
+<script>(function(){const G=document.getElementById("gbar");if(!G||!window.setGet)return;
+const b=document.createElement("button");b.id="setb";b.setAttribute("aria-label","Open settings");b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#9fdcff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.05.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.06-.05a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.05-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 20.9 10h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>SETTINGS';G.appendChild(b);
+const p=document.createElement("div");p.id="setp";p.innerHTML='<div class="bk"></div><div class="sh" role="dialog" aria-label="Settings"><div class="hd"><h3>Settings</h3><button data-x="1" aria-label="Close settings">\u2715 Close</button></div>'
++'<h4>Live Dock style</h4><div class="rw"><button class="pc" data-s="sk" data-v="ice" style="background-image:url(glass/ice1.jpg)"><span>Living Glass</span></button><button class="pc" data-s="sk" data-v="neon" style="background-image:linear-gradient(#050a1c,#0a1230);box-shadow:inset 0 0 0 5px #050a1c,inset 0 0 0 7px #4a8dff"><span>Neon</span></button></div><div class="sl" id="sGl"><input type="range" id="sGh" min="0" max="360" aria-label="Glass color"><button data-ice="1">Ice</button></div>'
++'<h4>Clock style</h4><div class="rw"><button class="pc" data-s="ck" data-v="sc" style="background-image:radial-gradient(circle at 72% 26%,#fff 0 9px,#aabfff55 11px,transparent 34px),linear-gradient(#0a1238,#3b46a8)"><span>Night sky</span></button><button class="pc" data-s="ck" data-v="oc" style="background-image:url(ocean/reef.jpg)"><span>Ocean</span></button><button class="pc" data-s="ck" data-v="pl" style="background:#000"><span>Plain</span></button></div><div class="sl"><input type="range" id="sHu" min="0" max="360" aria-label="Clock color"><button data-wh="1">White</button></div>'
++'<div class="rw" style="margin-top:12px"><button data-t="h24">24 hour</button><button data-t="sec">Seconds</button></div>'
++'<h4>Brightness</h4><div class="rw"><button data-s="b" data-v="3">Night</button><button data-s="b" data-v="2">Low</button><button data-s="b" data-v="1">Medium</button><button data-s="b" data-v="0">Full</button></div>'
++'<h4>Screen</h4><div class="rw"><button data-fs="1">Full screen</button></div></div>';document.body.appendChild(p);
+const q=i=>document.getElementById(i);function sync(){const g=window.setGet();p.querySelectorAll("[data-s]").forEach(e=>e.classList.toggle("on",String(g[e.dataset.s])===e.dataset.v));p.querySelectorAll("[data-t]").forEach(e=>e.classList.toggle("on",!!g[e.dataset.t]));q("sGl").style.display=g.sk==="ice"?"":"none";p.querySelector("[data-ice]").classList.toggle("on",g.gh==null);q("sGh").value=g.gh==null?205:g.gh;const w=g.hue===0||g.hue===35;p.querySelector("[data-wh]").classList.toggle("on",w);if(document.activeElement!==q("sHu")||w)q("sHu").value=w?0:g.hue;p.querySelector("[data-fs]").classList.toggle("on",!!(document.fullscreenElement||document.webkitFullscreenElement))}
+function open(){document.body.classList.remove("gbv");sync();p.classList.add("on")}function close(){p.classList.remove("on")}window.openSettings=open;
+b.addEventListener("click",e=>{e.stopPropagation();open()});
+p.addEventListener("click",e=>{e.stopPropagation();const c=s=>e.target.closest(s);if(c(".bk")||c("[data-x]"))return close();const s=c("[data-s]"),t=c("[data-t]");if(s){const v=s.dataset.v;window.setPut(s.dataset.s,s.dataset.s==="b"?+v:v)}else if(t)window.setPut(t.dataset.t,!window.setGet()[t.dataset.t]);else if(c("[data-ice]"))window.setPut("gh",null);else if(c("[data-wh]"))window.setPut("hue",0);
+ else if(c("[data-fs]")){const d=document,f=d.fullscreenElement||d.webkitFullscreenElement;try{const r=f?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);if(r&&r.catch)r.catch(()=>{})}catch(x){}setTimeout(sync,500)}else return;sync()});
+q("sGh").addEventListener("input",e=>{window.setPut("gh",+e.target.value);p.querySelector("[data-ice]").classList.remove("on")});q("sHu").addEventListener("input",e=>{const v=+e.target.value;window.setPut("hue",v===35?36:v);p.querySelector("[data-wh]").classList.toggle("on",v===0)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()})})();</script></body></html>
