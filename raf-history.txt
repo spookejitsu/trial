@@ -2,7 +2,7 @@
 # Event: Name | Date (YYYY-MM-DD) | City
 # Bout:  Weight | Winner | Loser | Method | Score or time | T (T = title bout)
 # Method: DEC decision, CRIT decision on criteria (tied score), TF technical fall, FALL pin, MF medical forfeit
-# A "-" weight means the source did not give one. RAF 16 is not here: it is read live from raf.txt + the scoring bot.
+# A "-" weight means the source did not give one. Newer events are read live from raf.txt + the scoring bot until they are added here. RAF 16 added Dec 29, 2026 from wrestlehero.com.
 # Sources: nwhof.org and themat.com (USA Wrestling) final results, flowrestling.org, solowrestling.com, lowkickmma.com.
 # Name spellings are unified on the board (Kadik, Lucia Yepez, etc). Blades' 8-0 in the RAF 15 recap matches the bouts below (she missed RAF 01).
 # Gaps: for RAF 01 and RAF 03 only the bouts named as title bouts in the sources are marked T.
@@ -64,7 +64,7 @@ Cruiserweight | Zahid Valencia | Nate Jackson | DEC | 4-0 |
 Bantamweight | Austin DeSanto | Nathan Tomasello | TF | 11-1 | T
 Featherweight | Bo Bassett | Cayden Henschel | TF | 14-4 |
 Heavyweight | Mostafa Elders | Steve Mocco | DEC | 6-1 |
-Featherweight | Johnni DiJulius | Pat Lugo | TF | 11-0 |
+Featherweight | Pat Lugo | Johnni DiJulius | TF | 11-0 |
 Open | Georgio Poullas | Keelon Jimison | TF | 11-1 |
 
 Event: RAF 06 | 2026-02-28 | Tempe, AZ
@@ -248,3 +248,19 @@ Heavyweight | Geno Petriashvili | Yonger Bastida | DEC | 6-0 |
 Women's Bantamweight | Haley Augello | Miranda Maverick | DEC | 10-6 |
 Featherweight | Cayden Henschel | Conor Beebe | TF | 15-4 |
 Lightweight | Danny Sabatello | Jacob Schultz | DEC | 12-4 |
+
+Event: RAF 16 | 2026-12-19 | Long Island, NY
+Light Heavyweight Crossover | Khamzat Chimaev | Rashad Evans | TF | 10-0 | T
+Catchweight Crossover | Bo Nickal | Yoel Romero | DEC | 9-1 |
+Lightweight Crossover | Merab Dvalishvili | Kenzo Biyong | TF | 11-0 |
+Featherweight | Real Woods | Vito Arujau | DEC | 6-2 | T
+Light Heavyweight | Abdulrashid Sadulaev | Trent Hidlay | TF | 11-1 |
+Lightweight Crossover | Sean O'Malley | Marlon Moraes | DEC | 8-7 |
+Lightweight | Shamil Mamedov | Zain Retherford | DEC | 5-4 |
+Heavyweight | Geno Petriashvili | Wyatt Hendrickson | FALL | - | T
+Lightweight Crossover | Raul Rosas Jr. | Jimmie Rivera | TF | 10-0 |
+Cruiserweight | Magomed Ramazanov | Chris Foca | TF | 11-0 |
+Welterweight | Quincy Monday | David Baev | TF | 11-0 |
+Catchweight | Jayden James | Tajmuraz Salkazanov | DEC | 8-0 |
+Lightweight | Ridge Lovett | Jacori Teemer | DEC | 15-9 | T
+Catchweight Crossover | Juan Archuleta | Aljamain Sterling | TF | 11-0 |
