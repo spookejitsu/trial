@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glow fish tank</title>
+<meta name="claude:search" content="A full-screen digital fish tank for a tablet. Glowing fish made of text characters swim through realistic animated water with sunbeams, rocks and rippling light, while text shrimp walk the sandy bottom. Tap the water or press Feed to drop food, and the fish chase it and eat it. Add or remove fish and shrimp. Also called a virtual aquarium, ASCII aquarium or fish screensaver.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#020a12;color:#dff6ff;color-scheme:dark;font:700 17px/1.2 "Roboto Mono",Menlo,Consolas,monospace}
+#sea,#tank{position:fixed;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
+#bar{position:fixed;left:0;right:0;bottom:18px;display:flex;flex-wrap:wrap;justify-content:center;padding:0 16px;transition:opacity .5s}
+#bar.off{opacity:0;pointer-events:none}
+#bar:focus-within{opacity:1;pointer-events:auto}
+button{margin:5px;min-height:54px;min-width:54px;padding:0 20px;border:2px solid #2b7f9e;border-radius:27px;background:#06202e;color:#dff6ff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{background:#0e3f58}
+button:disabled{opacity:.4}
+button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+#feed{background:#ffd166;border-color:#ffd166;color:#241800}
+#feed:active{background:#ffe3a1}
+#sea{object-fit:cover;object-position:50% 100%;background:#04202f url(water.jpg) 50% 100%/cover;pointer-events:none}
+</style>
+</head>
+<body>
+<video id="sea" poster="water.jpg" muted loop autoplay playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1"></video>
+<canvas id="tank" role="img" aria-label="Glowing text fish and shrimp in a tank of moving water"></canvas>
+<div id="bar">
+<button id="feed">Feed</button>
+<button id="less" aria-label="Remove a fish">− fish</button>
+<button id="more" aria-label="Add a fish">+ fish</button>
+<button id="lessS" aria-label="Remove a shrimp">− shrimp</button>
+<button id="moreS" aria-label="Add a shrimp">+ shrimp</button>
+<button id="full">Full screen</button>
+</div>
+<script>
+{
+const cv=document.getElementById("tank"),c=cv.getContext("2d"),bar=document.getElementById("bar"),$=i=>document.getElementById(i);
+const FONT='"Roboto Mono",Menlo,Consolas,monospace',MAX=8,HUNGRY=4*36e5; // hungry 4 hours after the last meal
+const slow=matchMedia("(prefers-reduced-motion:reduce)").matches?.4:1;
+const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+// body text (facing right), colour, size
+const KINDS=[["><(((o>","#38c8ff",1],["><((°>","#ff7ac8",.78],["><>","#ffb347",.62],[">=[[[o>","#9dff70",.95],["><{{{{o>","#b79bff",1.12],["><'>","#ff6b5e",.62],[">~((o>","#5dffd6",.82],["><))))o>","#ffe66b",1.05]];
+const WORDS=["*chomp*","gulp","nom","*crunch*","yum","munch"];
+let W=0,H=0,U=30,fish=[],food=[],bub=[],say=[],weed=[],shr=[],motes=[],last=0,T=0,hideAt=0;
+const SMAX=6;let S={n:4,sh:3,fed:Date.now()};
+try{const o=JSON.parse(localStorage.getItem("glowtank"));if(o&&o.n>=1&&o.n<=MAX)S={n:o.n,sh:o.sh>=0&&o.sh<=SMAX?o.sh:3,fed:+o.fed||Date.now()}}catch(e){}
+const save=()=>{try{localStorage.setItem("glowtank",JSON.stringify(S))}catch(e){}};
+
+// Water: a rendered, seamlessly looping video. If it can't play, its first frame stays up as a still
+// In the Live Dock (?dock) this page is a small tile that grows to the full screen. The tile uses a lighter copy of the video
+const DOCK=/[?&]dock/.test(location.search),sea=document.getElementById("sea");let mini=false;
+function seaPick(){const f=mini?"water-small.mp4":"water.mp4";if(sea.dataset.f===f)return;const t=sea.currentTime||0;sea.dataset.f=f;sea.src=f;sea.addEventListener("loadedmetadata",()=>{try{sea.currentTime=t%sea.duration}catch(e){}},{once:true});seaPlay()}
+function seaPlay(){try{const p=sea.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+sea.addEventListener("ended",()=>{sea.currentTime=0;seaPlay()});
+
+// Each glowing character is drawn once and reused: live glow is too slow on a tablet
+let cache={};
+function glyph(ch,col,px){const k=ch+col+px;if(cache[k])return cache[k];
+ const m=document.createElement("canvas"),g=m.getContext("2d");g.font="700 "+px+"px "+FONT;
+ const w=g.measureText(ch).width,p=px*.55;m.width=Math.ceil(w+p*2);m.height=Math.ceil(px*1.3+p*2);
+ g.font="700 "+px+"px "+FONT;g.textAlign="center";g.textBaseline="middle";g.fillStyle=col;
+ g.shadowColor=col;g.shadowBlur=px*.5;g.fillText(ch,m.width/2,m.height/2);g.shadowBlur=px*.15;g.fillText(ch,m.width/2,m.height/2);
+ g.shadowBlur=0;g.globalAlpha=.45;g.fillStyle="#fff";g.fillText(ch,m.width/2,m.height/2);
+ return cache[k]={m,w}}
+const put=(ch,col,px,x,y)=>{const g=glyph(ch,col,px);c.drawImage(g.m,x-g.m.width/2,y-g.m.height/2)};
+
+function size(){const d=Math.min(devicePixelRatio||1,1.5),w0=W,h0=H;mini=DOCK&&innerHeight<420;bar.style.display=mini?"none":"";seaPick();W=cv.width=Math.max(1,Math.round(innerWidth*d));H=cv.height=Math.max(1,Math.round(innerHeight*d));
+ U=Math.round(mini?H/8.6:Math.max(22*d,Math.min(W,H*1.4)/21));
+ if(w0)for(const a of [fish,shr,food,bub,say])for(const f of a){f.x*=W/w0;if(f.y!=null)f.y*=H/h0;if(f.vx)f.vx=0;f.hop=f.vh=0}
+cache={};
+ weed=[];for(let i=0,n=Math.max(4,Math.round(W/U/4));i<n;i++)weed.push({b:R(.4,2.1),x:W*(i+R(.2,.8))/n,h:Math.round(R(3,mini?5:8)),p:R(0,6),col:pick(["#2dff9a","#19d88f","#8dff5a"])});
+ motes=[];for(let i=0;i<34;i++)motes.push({x:R(0,W),y:R(U,H*.85),r:R(.02,.055)*U,p:R(0,6),a:R(.12,.42)});
+ for(const f of shr){f.x=Math.min(f.x,W*.9);f.d=Math.min(f.d,1)}
+ for(const f of fish){f.x=Math.min(f.x,W*.9);f.y=Math.min(f.y,H*.8);aim(f)}}
+
+function aim(f){const hung=Date.now()-S.fed>HUNGRY;f.tx=R(W*.08,W*.92);f.ty=hung?R(H*.6,H*.82):R(H*.16,H*.8);f.wait=R(3,8)}
+function addFish(i){const k=KINDS[i%MAX],f={t:k[0],col:k[1],s:k[2],x:R(W*.15,W*.85),y:R(H*.2,H*.75),vx:0,vy:0,dir:Math.random()<.5?-1:1,ph:R(0,6),chew:0,fat:0,sp:R(.8,1.2)};f.turn=f.dir;aim(f);fish.push(f)}
+function sync(){while(fish.length<S.n)addFish(fish.length);fish.length=S.n;$("less").disabled=S.n<=1;$("more").disabled=S.n>=MAX;
+ while(shr.length<S.sh)addShrimp(shr.length);shr.length=S.sh;$("lessS").disabled=S.sh<=0;$("moreS").disabled=S.sh>=SMAX;save()}
+// Shrimp: same glowing characters, set along a curled back. d is how far forward on the sand they stand
+const SCOL=["#ff8a5c","#ff5f8f","#ffc36b","#ff7a7a","#ffa0d0","#ffd9a0"];
+function addShrimp(i){const f={col:SCOL[i%SMAX],s:R(.72,.95),x:W*((i*.37+.2)%1*.8+.1),d:(i*.41+.15)%1,hop:0,vh:0,vx:0,dir:Math.random()<.5?-1:1,ph:R(0,6),wait:R(0,3),chew:0};f.turn=f.dir;f.tx=f.x;f.td=f.d;shr.push(f)}
+const floorY=d=>H-U*.65-(1-d)*Math.max(H,W/1.6)*.135;
+function shrimpStep(dt){for(const f of shr){const y=floorY(f.d)-f.hop;let g=null,b=U*9;
+  for(const p of food)if(!p.gone&&p.rest>0){const d=Math.abs(p.x-f.x);if(d<b){b=d;g=p}}
+  if(g){f.tx=g.x-f.dir*U*.8*f.s;f.td=g.d;f.d+=(g.d-f.d)*Math.min(1,dt*1.5);if(b<U*1.15&&g.rest>.15){g.gone=1;f.chew=.9;S.fed=Date.now();fedDirty=true;if(say.length<5&&!say.some(q=>Math.abs(q.x-f.x)<U*3&&Math.abs(q.y-y)<U*3))say.push({t:pick(["nibble","nip","pick pick"]),x:f.x,y:y-U*1.5,a:1})}}
+  else if((f.wait-=dt)<0){f.wait=R(3,9);f.tx=Math.max(U*2,Math.min(W-U*2,f.x+R(-5,5)*U));f.td=Math.random()}
+  // startled: a quick flick backwards, the way real shrimp escape
+  if(!f.hop&&!f.vh&&!g&&(Math.random()<dt*.03||fish.some(o=>Math.hypot(o.x-f.x,o.y-y)<U*1.5&&Math.random()<dt*2))){f.vh=R(3,4.6)*U;f.vx=-f.dir*R(4,6)*U;f.wait=R(1,3);bubble(f.x,y,1)}
+  if(f.vh||f.hop){f.hop+=f.vh*dt;f.vh-=4.2*U*dt;f.vx*=1-dt*1.1;f.x+=f.vx*dt;if(f.hop<=0){f.hop=0;f.vh=0;f.vx=0;f.tx=f.x}}
+  else{const dx=f.tx-f.x,m=Math.abs(dx)>U*.15;f.go=m;if(m){f.x+=Math.sign(dx)*Math.min(Math.abs(dx),(g?2.1:.75)*U*dt);if(!g||Math.abs(dx)>U)f.dir=dx<0?-1:1}f.d+=(f.td-f.d)*Math.min(1,dt*.35)}
+  f.x=Math.max(U*1.5,Math.min(W-U*1.5,f.x));f.turn+=(f.dir-f.turn)*Math.min(1,dt*7);f.ph+=dt*(f.go||f.hop?13:3);f.chew=Math.max(0,f.chew-dt)}}
+function shrimpDraw(f){const z=f.s*(.66+f.d*.46),px=Math.round(U*z*.92),sm=Math.round(px*.62),y=floorY(f.d)-f.hop-px*.95,k=Math.abs(f.turn)<.14?(f.turn<0?-.14:.14):f.turn,air=f.hop>0;
+ c.save();c.globalAlpha=.34;c.fillStyle="#000a10";c.beginPath();c.ellipse(f.x,floorY(f.d)+px*.12,px*1.35,px*.17,0,0,7);c.fill();c.restore();
+ c.save();c.translate(f.x,y);c.scale(k,1);const at=(ch,p,x,yy,a)=>{c.save();c.translate(x*px,yy*px);c.rotate(a);put(ch,f.col,p,0,0);c.restore()},cu=air?1.35:1,bob=Math.sin(f.ph*.5)*.03;
+ for(let i=0;i<5;i++)at("/",sm,-.62+i*.29,.55+(i%2?.03:0),(air?.8:.25)+Math.sin(f.ph+i*1.3)*.3); // legs
+ at("<",px,-1.34+(air?.25:0),.42*cu,-.75*cu); // tail fan
+ for(let i=0;i<5;i++){const q=i/4,x=-1.0+q*1.45,yy=-.32*Math.sin((q*.82+.18)*Math.PI)*cu+.14*(1-q);at("(",px,x,yy+bob,(-.85+q*.95)*cu)} // curled back
+ const ch=f.chew>0&&Math.floor(f.chew*10)%2?"-":"o";at(ch,px,.82,.02+bob,0);at(">",sm,1.18,.07+bob,.1); // head
+ at("~",px,1.5,-.36+Math.sin(T*2+f.ph*.1)*.06,-.62);at("~",sm,1.95,-.68+Math.sin(T*2+.6)*.09,-.5);at("~",sm,1.62,.02+Math.sin(T*2.3+1)*.07,-.1); // feelers
+ c.restore()}
+function bubble(x,y,n){for(let i=0;i<n&&bub.length<60;i++)bub.push({x:x+R(-.6,.6)*U,y:y+R(-.5,.5)*U,r:R(.12,.34)*U,p:R(0,6)})}
+function feed(x,y){for(let i=0;i<9&&food.length<70;i++)food.push({x:Math.max(U,Math.min(W-U,x+R(-3.2,3.2)*U)),y:y+R(-.7,.9)*U,ch:pick(["o","*","0","°","."]),d:Math.random(),v:R(.9,1.6),p:R(0,6),rest:0});bubble(x,y,3)}
+
+function step(dt){T+=dt;const hung=Date.now()-S.fed>HUNGRY,fy=p=>floorY(p.d)-U*.12;
+ for(const p of food){if(p.y<fy(p)){p.y+=p.v*U*dt;p.x+=Math.sin(T*2+p.p)*U*.25*dt}else p.rest+=dt}
+ for(const f of fish){const px=U*f.s*(1+f.fat*.25),half=f.t.length*px*.3,mx=f.x+f.dir*half;let goal=null,best=1e9;
+  for(const p of food){if(p.rest>.4)continue;const d=Math.hypot(p.x-mx,p.y-f.y);if(d<px*.6&&!p.gone){p.gone=1;f.chew=.7;f.fat=Math.min(1,f.fat+.06);S.fed=Date.now();fedDirty=true;
+    if(say.length<5&&!say.some(q=>Math.abs(q.x-f.x)<U*4&&Math.abs(q.y-f.y+px*1.3)<U*1.1))say.push({t:pick(WORDS),x:f.x+R(-1,1)*U,y:f.y-px*1.3,a:1});if(Math.random()<.5)bubble(mx,f.y,1)}
+   else if(!p.gone&&d<best){best=d;goal=p}}
+  let tx=f.tx,ty=f.ty,v=(hung?.9:1.7)*f.sp*U;
+  if(goal){tx=goal.x-f.dir*half;ty=goal.y;v=5.5*f.sp*U}
+  else if((f.wait-=dt)<0||Math.hypot(tx-f.x,ty-f.y)<U)aim(f);
+  const dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy)||1,e=Math.min(1,dt*(goal?4:1.2));
+  f.vx+=(dx/d*v-f.vx)*e;f.vy+=(dy/d*v*(goal?1:.5)-f.vy)*e;
+  for(const o of fish)if(o!==f){const ox=f.x-o.x,oy=f.y-o.y;if(Math.abs(oy)<U*1.2&&Math.abs(ox)<U*3)f.vy+=(oy<0?-1:1)*U*1.5*dt}
+  f.x+=f.vx*dt;f.y=Math.max(U*1.6,Math.min(H-U*1.2,f.y+f.vy*dt));
+  const want=goal?goal.x-f.x:f.vx;if(Math.abs(want)>(goal?half*.5:U*.25))f.dir=want<0?-1:1;
+  f.turn+=(f.dir-f.turn)*Math.min(1,dt*9);f.ph+=dt*(3+Math.hypot(f.vx,f.vy)/U*1.6);f.chew=Math.max(0,f.chew-dt);f.fat=Math.max(0,f.fat-dt*.0006);
+  if(Math.random()<dt*.12)bubble(f.x+f.dir*half,f.y,1);
+  if(hung&&!food.length&&say.length<2&&Math.random()<dt*.05)say.push({t:"hungry...",x:f.x,y:f.y-px*1.3,a:1})}
+ shrimpStep(dt);
+ food=food.filter(p=>!p.gone&&p.rest<20);
+ if(Math.random()<dt*.35){const w=pick(weed);if(w)bubble(w.x,H-U*w.b-U,2)}
+ for(const b of bub){b.y-=(1.4+b.r/U*3)*U*dt;b.x+=Math.sin(T*2+b.p)*U*.3*dt}
+ bub=bub.filter(b=>b.y>U*.9);
+ for(const s of say){s.y-=U*.5*dt;s.a-=dt*.6}say=say.filter(s=>s.a>0)}
+
+function draw(){c.clearRect(0,0,W,H);
+ c.fillStyle="#cfeee8";for(const m of motes){c.globalAlpha=m.a*(.6+.4*Math.sin(T*.7+m.p));c.beginPath();c.arc((m.x+T*U*.07+Math.sin(T*.3+m.p)*U*.5)%W,m.y+Math.sin(T*.25+m.p*2)*U*.5,m.r,0,7);c.fill()}c.globalAlpha=1;
+ const wp=Math.round(U*.95);for(const w of weed)for(let i=0;i<w.h;i++)put((i+Math.floor(T*.8+w.p))%2?"(":")",w.col,wp,w.x+Math.sin(T*1.1+w.p+i*.45)*i*U*.09,H-U*w.b-i*wp*.72);
+ for(const f of [...shr].sort((a,b)=>a.d-b.d))shrimpDraw(f);
+ c.strokeStyle="#58ccff";c.lineWidth=Math.max(1.5,U*.07);for(const b of bub){c.globalAlpha=.8;c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.stroke();c.globalAlpha=.2;c.beginPath();c.arc(b.x,b.y,b.r*1.25,0,7);c.stroke()}c.globalAlpha=1;
+ const fp=Math.round(U*.5);for(const p of food)put(p.ch,"#ffc63d",fp,p.x,p.y);
+ for(const f of fish){const px=Math.round(U*f.s*1.15),z=1+f.fat*.25,n=f.t.length,cw=glyph("o",f.col,px).w*.94;
+  c.save();c.translate(f.x,f.y);const tu=Math.abs(f.turn)<.12?(f.turn<0?-.12:.12):f.turn;c.scale(tu*z,z);c.rotate(Math.max(-.45,Math.min(.45,Math.atan2(f.vy,Math.abs(f.vx)+U)))*.7);
+  for(let i=0;i<n;i++){let ch=f.t[i];if(i===n-1&&f.chew>0&&Math.floor(f.chew*9)%2)ch="<";
+   put(ch,f.col,px,(i-(n-1)/2)*cw,Math.sin(f.ph-i*-.55)*U*.13*(1.3-i/n))}
+  c.restore()}
+ const tp=Math.round(U*.55);c.textAlign="center";c.textBaseline="middle";c.font="700 "+tp+"px "+FONT;
+ for(const s of say){c.globalAlpha=Math.min(1,s.a*1.5);c.fillStyle="#f3ffb0";const w=c.measureText(s.t).width/2;c.fillText(s.t,Math.max(w+8,Math.min(W-w-8,s.x)),s.y)}c.globalAlpha=1}
+
+let fedDirty=false,odd=0;setInterval(()=>{if(fedDirty){fedDirty=false;save()}},3000);
+function loop(t){if(mini&&(odd^=1)){requestAnimationFrame(loop);return}const dt=Math.min(.07,(t-last)/1000||0);last=t;step(dt*slow);draw();if(hideAt&&t>hideAt){hideAt=0;bar.classList.add("off")}requestAnimationFrame(loop)}
+function wake(){bar.classList.remove("off");hideAt=performance.now()+6000}
+// Keep the tablet's screen on where the browser allows it
+let lock=null;async function stayOn(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}}catch(e){lock=null}}
+
+cv.addEventListener("pointerdown",e=>{const k=W/innerWidth;feed(e.clientX*k,Math.max(U*1.4,Math.min(H*.85,e.clientY*k)));wake();stayOn();seaPlay()});
+$("feed").addEventListener("click",()=>{feed(R(W*.2,W*.8),U*1.5);feed(R(W*.2,W*.8),U*1.5);wake();stayOn()});
+$("more").addEventListener("click",()=>{if(S.n<MAX)S.n++;sync();wake()});
+$("less").addEventListener("click",()=>{if(S.n>1)S.n--;sync();wake()});
+$("moreS").addEventListener("click",()=>{if(S.sh<SMAX)S.sh++;sync();wake()});
+$("lessS").addEventListener("click",()=>{if(S.sh>0)S.sh--;sync();wake()});
+$("full").addEventListener("click",()=>{wake();stayOn();try{const d=document,p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}});
+document.addEventListener("fullscreenchange",()=>{$("full").textContent=document.fullscreenElement?"Exit full screen":"Full screen"});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){stayOn();seaPlay()}});
+addEventListener("resize",size);
+if(DOCK||!document.documentElement.requestFullscreen)$("full").hidden=true;
+size();sync();seaPlay();bubble(W*.3,H*.7,4);bubble(W*.7,H*.5,3);wake();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
