@@ -1,0 +1,2 @@
+three.js r160: MIT License, Copyright 2010-2023 Three.js Authors.
+Fighter bodies (m.bin, f.bin): made from the MakeHuman base mesh, released CC0 1.0. They are generic figures, not real fighters.

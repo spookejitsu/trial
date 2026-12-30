@@ -1,6 +1,7 @@
 # RAF board data. Edit this file on GitHub and the board updates itself within about 5 minutes.
 # Source: the event pages on realamericanfreestyle.com (last read Oct 21, 2026). RAF 15, 16 and 17 updated Nov 16, 2026 from the official event pages. Countries read from the flags on the RAF 15 poster.
 # Optional "Poster: <image url>" right under an Event: line adds a full-screen poster slide to that event.
+# Optional "Start: 2027-01-23T20:00:00-05:00" line under an Event: line gives the start time for the home page countdown.
 # Each Event: line starts a new card. The 📅 Cards button on the board switches between them. Put them in date order.
 # Bout line: Weight | Fighter A | Fighter B | Country A | Country B | Record A | Record B | Photo A URL | Photo B URL
 # Countries are 2-letter codes, filled in from the site's flags and general knowledge, so double-check them.
@@ -156,5 +157,20 @@ Catchweight Crossover | Bo Nickal | Yoel Romero | US | CU |  |  | https://cdn.pr
 Light Heavyweight Crossover Championship | Khamzat Chimaev | Rashad Evans | AE | US |  |  |  | 
 
 Event: RAF 17 · Jan 23 · Charlotte, NC
-Poster: https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6aeb470e432dafde4c39a9d8_eRAF17-Announcement-1_1.webp
-# No bouts announced yet. Add them here when the site lists them.
+Start: 2027-01-23T20:00:00-05:00
+Poster: https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b0f27fe78bd00b41107b088_RAF17%20Matchup%2016_9.webp
+# Read from the official RAF 17 event page on Dec 29, 2026. Listed main event first, as on the site.
+Card: Headliners
+Catchweight Crossover | Arman Tsarukyan | Henry Cejudo | AM | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b0a0869d4bcff97cdd35dd3_Arman--1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b0a0c5a604eee12bdcc9503_Cejudo--1.webp
+Heavyweight | Wyatt Hendrickson | Kyle Snyder | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b25aa516f60f13087c11be4_Wyatt--1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b2ad0ca10162f30b1b759f5_Athlete-portrait-with-natural-shoulder-slope.webp
+Card: Fight Card
+Cruiserweight | Parker Keckeisen | Levi Haines | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b1086cd059050fbe34f87de_Parker--1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b10876573881e1ce8d2fdef_Levi.webp
+Bantamweight | Thomas Gilman | Zelimkhan Abakarov | US |  | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b17261a1b2e156d2cdb1fdc_Gilman--1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b13207d5c8e99edb2d448b5_Aba.webp
+Cruiserweight · Championship | Kyle Dake | Abubakr Abakarov | US |  | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6af6150f8e248fb69afd253d_9.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b13211e980b6a29854ad2c1_Abu.webp
+Featherweight Crossover | Johnni DiJulius | Darrion Caldwell | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abbe9c47de53be5ee43e25a_6aad8d0836631b65d4ada8a8_John1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b1379c0cd61134189c51290_1Caldwell.webp
+Catchweight Crossover | Chris Weidman | Brendan Allen | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6af60fce844597257dfea328_2-(1).webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ada61c83c199d3db326e344_Allen-(1).webp
+Women's Strawweight · Championship | Lucia Yepez | Victoria Anthony | EC | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6ada57e89230f6d7c1a55d18_Lucia2.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b18891b2971d2bde520af45_Victoria--1.webp
+Light Heavyweight | Abdulrashid Sadulaev | Stephen Buchanan | RU | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6af61358852d377d567ac13a_7-(2).webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b189c2db10a74084d304a07_bucccch.webp
+Lightweight Crossover | Umar Nurmagomedov | Farid Basharat | RU | AF | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6abf01d9c6f741827afd8d60_Umadr.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b1b3217b0862c8eaaf85d99_Bas--1.webp
+Lightweight | Austin O'Connor | Pat Lugo | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b217094e70f44f2ec30ae15_Austin--1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b21700114419284196afd0c_Lugo--1.webp
+Catchweight Crossover | Tommy McMillen | Tony Ferguson | US | US | | | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b2a83b73ba3ca7341a6c5c5_MC--1.webp | https://cdn.prod.website-files.com/6894e4ad1ccbead79b5fd57b/6b2ac89ff1603307e919f677_wef.webp

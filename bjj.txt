@@ -3,9 +3,8 @@
 # Rank: Division | Number | Name | Record | Note (optional)
 # The Division text must match exactly between Champion and Rank lines.
 
-# Title vacant: Mikey Musumeci vacated on Oct 10, 2026 to focus on MMA. Fonacier vs Barboza is for the vacant belt at UFC BJJ 13.
-Champion: Bantamweight (135 lbs) | Vacant | |
-Rank: Bantamweight (135 lbs) | 1 | Jalen Fonacier | 4-0-0
+# Champions updated Dec 29, 2026 after UFC BJJ 13 (Oct 29) and UFC BJJ 14 (Dec 3). The Rank lines are still from before those events.
+Champion: Bantamweight (135 lbs) | Jalen Fonacier | PH | 5-0
 Rank: Bantamweight (135 lbs) | 2 | Keven Carrasco | 1-1-0
 Rank: Bantamweight (135 lbs) | 3 | Rerisson Gabriel | 1-1-0
 
@@ -14,13 +13,12 @@ Rank: Lightweight (155 lbs) | 1 | Lucas Valente | 1-0-0 | Former champ, beat Car
 Rank: Lightweight (155 lbs) | 2 | Carlos Henrique | 2-1-0 | Inaugural champ
 Rank: Lightweight (155 lbs) | 3 | Ethan Crelinsten | 1-1-0 | Title challenger at 12
 
-Champion: Welterweight (170 lbs) | Andrew Tackett | US | 5-0
+Champion: Welterweight (170 lbs) | Andrew Tackett | US | 6-0
 Rank: Welterweight (170 lbs) | 1 | Andy Murasaki | 2-0-0
 Rank: Welterweight (170 lbs) | 2 | Jonnatas Gracie | 1-1-0
 Rank: Welterweight (170 lbs) | 3 | Andy Varela | 2-3-0 | Moves up after Vagner retirement
 
-Champion: Middleweight (185 lbs) | Ronaldo Júnior | BR | 2-0
-Rank: Middleweight (185 lbs) | 1 | William Tackett | 3-1-0
+Champion: Middleweight (185 lbs) | William Tackett | US | 4-1
 Rank: Middleweight (185 lbs) | 2 | Jay Rodriguez | 1-0-0
 Rank: Middleweight (185 lbs) | 3 | Nicholas Meregali | 1-0-0
 
@@ -39,20 +37,15 @@ Rank: Women's Bantamweight (135 lbs) | 1 | Ffion Davies | 1-1-0
 Rank: Women's Bantamweight (135 lbs) | 2 | Ana Rodrigues | 1-0-0
 Rank: Women's Bantamweight (135 lbs) | 3 | Carol Brunacio | 1-1-0
 
-Champion: Women's Featherweight (145 lbs) | Brianna Ste-Marie | CA | 1-0
+Champion: Women's Featherweight (145 lbs) | Aurelie Le Vern | FR | 4-1
 Rank: Women's Featherweight (145 lbs) | 1 | Rebeca Lima | 2-1-0
-Rank: Women's Featherweight (145 lbs) | 2 | Aurelie Le Vern | 3-1-0
 Rank: Women's Featherweight (145 lbs) | 3 | Bella Mir | 3-0-0
 
 # Next event (optional). Bouts: Weight | Fighter A | Fighter B | Country A | Country B | Record A | Record B
-Event: UFC BJJ 13 · Oct 29 · Las Vegas
-Card: Main Card
-Middleweight (Title) | William Tackett | Jay Rodriguez | US |
-Bantamweight (Title) | Jalen Fonacier | Kleber Barboza | PH | | 4-0 |
-Light Heavyweight | Nick Rodriguez | Nata Tenca | US |
-Women's Bantamweight | Ffion Davies | Jaine Fragoso | GB |
-Card: Prelims
-Heavyweight | Pat Downey | Ian Daube | |
-Welterweight | Liam Crelinsten | Seilkhan Bolatbek | |
-Middleweight | Martin Gonzalez | Joao Nicolite | |
-Lightweight | Tristan Sainz | David Weintraub | |
+Event: UFC BJJ 15 · Jan 21 · Las Vegas
+Start: 2027-01-21T20:00:00-05:00
+# Announced so far (Dec 29, 2026): AXS ticket page for the main event and start time, news reports for the others.
+Card: Announced so far
+Bantamweight (Title) | Jalen Fonacier | Lucas Pessoa | PH | | 5-0 |
+Middleweight | Gilbert Burns | Michael Chiesa | BR | US | |
+150 lb Match | Deiveson Figueiredo | Brandon Moreno | BR | MX | |
