@@ -48,7 +48,7 @@ const save=()=>{try{localStorage.setItem("glowtank",JSON.stringify(S))}catch(e){
 
 // Water: a rendered, seamlessly looping video. If it can't play, its first frame stays up as a still
 // In the Live Dock (?dock) this page is a small tile that grows to the full screen. The tile uses a lighter copy of the video
-const DOCK=/[?&]dock/.test(location.search),sea=document.getElementById("sea");let mini=false;
+const CLOCK=/[?&]clock/.test(location.search),DOCK=/[?&]dock/.test(location.search),sea=document.getElementById("sea");let mini=false;
 function seaPick(){const f=mini?"water-small.mp4":"water.mp4";if(sea.dataset.f===f)return;const t=sea.currentTime||0;sea.dataset.f=f;sea.src=f;sea.addEventListener("loadedmetadata",()=>{try{sea.currentTime=t%sea.duration}catch(e){}},{once:true});seaPlay()}
 function seaPlay(){try{const p=sea.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 sea.addEventListener("ended",()=>{sea.currentTime=0;seaPlay()});
@@ -156,7 +156,8 @@ $("full").addEventListener("click",()=>{wake();stayOn();try{const d=document,p=d
 document.addEventListener("fullscreenchange",()=>{$("full").textContent=document.fullscreenElement?"Exit full screen":"Full screen"});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){stayOn();seaPlay()}});
 addEventListener("resize",size);
-if(DOCK||!document.documentElement.requestFullscreen)$("full").hidden=true;
+if(CLOCK)bar.style.bottom="26vh"; // leaves room for the board's own bar
+if(DOCK||CLOCK||!document.documentElement.requestFullscreen)$("full").hidden=true;
 size();sync();seaPlay();bubble(W*.3,H*.7,4);bubble(W*.7,H*.5,3);wake();requestAnimationFrame(loop);
 }
 </script>
