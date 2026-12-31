@@ -19,10 +19,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .vw{position:absolute;right:1.6em;bottom:1.1em;display:flex;gap:.5em}.vw button{min-width:44px;min-height:44px;padding:0 1em;border:.12em solid #ffffff40;border-radius:1em;background:#0c1424dd;font-size:1.15em;font-weight:700}.vw button.on{border-color:#9fdcff;background:#2b6f9acc}
 #go{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);padding:1em 1.8em;border-radius:1.4em;border:.15em solid #ffd38a;background:#3a2606e6;font-size:1.7em;font-weight:800;color:#ffe3b3}
 #dem{text-shadow:0 0 .4em #000,0 0 .2em #000;position:absolute;left:1.8em;bottom:1.1em;display:flex;gap:.6em;align-items:center;font-size:1.15em;color:#ffd38a}#dem button{min-height:44px;padding:0 1.1em;border-radius:1em;border:.12em solid #ffffff40;background:#0c1424dd;font-weight:700}
-[hidden]{display:none!important}
+.vw #bgb{position:absolute;right:0;bottom:calc(100% + .5em);white-space:nowrap}[hidden]{display:none!important}
 html.sm .vw,html.sm .tk{display:none}html.sm #u{font-size:min(1.45vw,2.5vh)}html.sm .st{bottom:1em}.top .c.cd{font-size:3.1em;line-height:1.12;white-space:nowrap}.cd small{font-size:.5em;font-weight:700;color:#a9c4ea;margin:0 .15em 0 .05em}.dm p b.tp1{font-size:1.05em}html.ar #u{font-size:min(1.25vw,2.35vh)}html.ar .tk{max-width:34%}html.ar .dm{top:27%}</style></head><body><canvas id="c"></canvas>
 <div id="u"><div class="nm a" id="na"></div><div class="nm b" id="nb"></div><div class="top" id="tp"></div><div class="dm a" id="da"></div><div class="dm b" id="db"></div><div class="st" id="st"></div><div class="tk" id="tk"></div><button id="go" hidden>Tap when the fight starts</button>
-<div class="vw" id="vw"><button data-v="cage" class="on">Cage</button><button data-v="red">Red</button><button data-v="blue">Blue</button><button data-v="top">Above</button></div><div id="dem" hidden>Practice fight, not real <button id="dx">Close</button></div></div>
+<div class="vw" id="vw"><button id="bgb">Background</button><button data-v="cage" class="on">Cage</button><button data-v="red">Red</button><button data-v="blue">Blue</button><button data-v="top">Above</button></div><div id="dem" hidden>Practice fight, not real <button id="dx">Close</button></div></div>
 <script type="module">
 import * as T from './three.js';
 const $=i=>document.getElementById(i),up=m=>{if(parent!==window)parent.postMessage(Object.assign({oct:1},m),'*')},DEMO=/[?&]demo/.test(location.search),esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -33,9 +33,10 @@ const v3=new T.Vector3(),S2=new T.Scene(),S=new T.Scene();S.background=new T.Col
 const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 const RED=0xff3448,BLU=0x2f7bff,RAD=2.75,oct=(r,a=Math.PI/8)=>Array.from({length:8},(_,i)=>[Math.cos(a+i*Math.PI/4)*r,Math.sin(a+i*Math.PI/4)*r]);
 // ---- arena
-{const t=cvs(2048,512,(g,w,h)=>{const l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'#03050b');l.addColorStop(.55,'#0a1330');l.addColorStop(1,'#101c46');g.fillStyle=l;g.fillRect(0,0,w,h);for(let i=0;i<5200;i++){const y=h*(.30+.7*Math.pow(Math.random(),.8)),a=.10+.45*Math.random();g.fillStyle=Math.random()<.25?`rgba(255,120,120,${a*.7})`:`rgba(170,195,255,${a*.7})`;g.beginPath();g.arc(Math.random()*w,y,1+Math.random()*2.2,0,7);g.fill()}for(let i=0;i<70;i++){const x=Math.random()*w,y=h*(.25+Math.random()*.6),r=6+Math.random()*14,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(235,243,255,.6)');q.addColorStop(1,'rgba(200,220,255,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}});
- t.wrapS=T.RepeatWrapping;t.repeat.x=2;S.add(new T.Mesh(new T.CylinderGeometry(15,15,10,48,1,true),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false})).translateY(3.4).rotateY(Math.PI/2));
- const fl=new T.Mesh(new T.CircleGeometry(15,48),new T.MeshStandardMaterial({color:0x080c18,roughness:.5,metalness:.3}));fl.rotation.x=-Math.PI/2;fl.position.y=-.72;S.add(fl)}
+const BGS=[['arena','Arena',3],['city','City night',3],['smoke','Smoke',1],['lights','Lights',3]],bgG=new T.CylinderGeometry(15,15,8,64,1,true),wall=new T.Mesh(bgG,new T.MeshBasicMaterial({color:0x04060c,side:T.BackSide,fog:false}));wall.position.y=3;S.add(wall);const bgC={};let bgI=0;
+try{bgI=Math.max(0,BGS.findIndex(b=>b[0]===(new URLSearchParams(location.search).get('bg')||localStorage.getItem('oct_bg'))))}catch(e){}
+function setBg(i,save){bgI=i;const[k,n,rp]=BGS[i];$('bgb').textContent='Background: '+n;if(save)try{localStorage.setItem('oct_bg',k)}catch(e){}const go=t=>{if(bgI!==i)return;const m=wall.material;m.map=t;m.color.set(0xffffff);m.needsUpdate=true;wall.rotation.y=k==='smoke'?-Math.PI/2:.35;dirty=true};if(bgC[k])return go(bgC[k]);new T.TextureLoader().load('bg/'+k+'.jpg',t=>{t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=rp;t.anisotropy=4;bgC[k]=t;go(t)})}
+{ const fl=new T.Mesh(new T.CircleGeometry(15,48),new T.MeshStandardMaterial({color:0x070b16,roughness:.95,metalness:0}));fl.rotation.x=-Math.PI/2;fl.position.y=-.72;S.add(fl)}
 // ---- octagon
 const mat=cvs(1024,1024,(g,w)=>{const c=w/2,k=c/(RAD+.02),P=(r)=>{g.beginPath();oct(r*k).forEach(([x,y],i)=>i?g.lineTo(c+x,c+y):g.moveTo(c+x,c+y));g.closePath()};g.fillStyle='#363c49';g.fillRect(0,0,w,w);for(let i=0;i<26000;i++){g.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*.05})`;g.fillRect(Math.random()*w,Math.random()*w,2,2)}
  for(const[x,col]of[[-1,'255,52,72'],[1,'47,123,255']]){const q=g.createRadialGradient(c+x*2.3*k,c,0,c+x*2.3*k,c,1.5*k);q.addColorStop(0,`rgba(${col},.62)`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.fillRect(0,0,w,w)}
@@ -50,7 +51,7 @@ pts.forEach((p,i)=>{const q=pts[(i+1)%8],L=Math.hypot(q[0]-p[0],q[1]-p[1]),mx=(p
  const t=mesh.clone();t.needsUpdate=true;t.repeat.set(L*7,1.12*7);const M=new T.MeshBasicMaterial({map:t,transparent:true,opacity:.42,side:T.DoubleSide,depthWrite:false,color:0x9fb2d4}),f=new T.Mesh(new T.PlaneGeometry(L,1.12),M);f.position.set(mx,.62,mz);f.rotation.y=ang;S.add(f);
  const c=p[0]<-2?RED:p[0]>2?BLU:0x1c2333,PM=new T.MeshStandardMaterial({color:c,roughness:.45,transparent:true}),po=new T.Mesh(new T.CylinderGeometry(.075,.075,1.34,12),PM);po.position.set(p[0],.60,p[1]);S.add(po);
  const RM=new T.MeshStandardMaterial({color:mx<-2.2?RED:mx>2.2?BLU:0x262e42,roughness:.4,transparent:true}),ra=new T.Mesh(new T.CapsuleGeometry(.05,L-.1,4,10),RM);ra.rotation.set(0,ang,Math.PI/2,'YXZ');ra.position.set(mx,1.2,mz);S.add(ra);
- const l=new T.Mesh(new T.BoxGeometry(L+.24,.035,.03),led);l.position.set(mx*1.105,-.06,mz*1.105);l.rotation.y=ang;S.add(l);panels.push({f:M,p:PM,r:RM,n:new T.Vector3(mx,0,mz).normalize(),v:new T.Vector3(p[0],0,p[1]).normalize()})});
+ const l=new T.Mesh(new T.BoxGeometry(L+.24,.035,.03),led);l.position.set(mx*1.105,-.06,mz*1.105);l.rotation.y=ang;S.add(l);panels.push({pm:po,f:M,p:PM,r:RM,n:new T.Vector3(mx,0,mz).normalize(),v:new T.Vector3(p[0],0,p[1]).normalize()})});
 // ---- light
 S.add(new T.HemisphereLight(0xa9c2ff,0x1a2036,.55));const key=new T.SpotLight(0xfff4e2,62,14,.62,.55,1.7);key.position.set(.6,6.6,3.4);key.target.position.set(0,.5,0);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0006;key.shadow.normalBias=.02;key.shadow.camera.near=2;key.shadow.camera.far=11;S.add(key,key.target);
 const rl=new T.PointLight(RED,16,7,1.8);rl.position.set(-3,2.1,-1.6);const bl=new T.PointLight(BLU,20,7,1.8);bl.position.set(3,2.1,-1.6);const back=new T.DirectionalLight(0xbcd6ff,1.5);back.position.set(0,3,-5);S.add(rl,bl,back);
@@ -81,7 +82,7 @@ vN=normalize(normalMatrix*objectNormal);vec4 p=modelViewMatrix*vec4(transformed,
   fragmentShader:`uniform vec3 uZ,uF,uC,uR,uK,uU,uL,uB,uP;uniform float uD;varying vec3 vZ,vN,vP;varying vec2 vS;varying float vM;
 vec3 heat(float v){return v<.5?mix(vec3(1.,.56,0.),vec3(1.,.15,0.),v*2.):mix(vec3(1.,.15,0.),vec3(1.,0.,.02),v*2.-1.);}
 void main(){vec3 N=normalize(vN),V=normalize(vP);float dv=dot(vZ,uZ),hot=dot(vZ,uF),sk=step(vM,.5),tr=step(.5,vM)*step(vM,1.5),gl=step(1.5,vM)*step(vM,2.5);
-vec3 bc=mix(vec3(.155,.175,.215),vec3(.215,.24,.29),vS.x);bc=mix(bc,heat(dv)*.55,smoothstep(0.,.12,dv)*(.55+.4*dv));bc=sk*bc+tr*uC*.9+gl*mix(vec3(.018,.020,.028),uC,.22)+step(2.5,vM)*vec3(.85);
+vec3 bc=mix(vec3(.095,.108,.135),vec3(.14,.158,.195),vS.x);bc=mix(bc,heat(dv)*.55,smoothstep(0.,.12,dv)*(.55+.4*dv));bc=sk*bc+tr*uC*.9+gl*mix(vec3(.018,.020,.028),uC,.22)+step(2.5,vM)*vec3(.85);
 float k=max(dot(N,uK),0.),h=dot(N,uU)*.5+.5,s=max(dot(N,uL),0.),b=max(dot(N,uB),0.),fr=pow(1.-max(dot(N,V),0.),2.2);
 vec3 c=bc*(mix(vec3(.05,.06,.10),vec3(.30,.38,.55),h)+vec3(1.0,.95,.87)*k+uR*s*1.5+vec3(.36,.46,.62)*b);
 float sp=pow(max(dot(N,normalize(uK+V)),0.),gl>.5?38.:20.);c+=sp*(sk*.16+gl*.32+tr*.03)*vec3(1.,.97,.9);
@@ -123,7 +124,7 @@ addEventListener('message',e=>{const d=e.data;if(!d||e.source!==parent)return;if
 $('go').onclick=()=>up({start:1});
 // ---- camera: drag to look around, then it drifts back
 const VW={cage:[0,.24,6.5,1.13],red:[-.62,.15,5.3,1.18],blue:[.62,.15,5.3,1.18],top:[0,.88,7.6,.62]};let away=false,vw='cage',az=0,el_=.24,ds=6.5,ty=1.13,idle=0,pd=null,paused=false,dirty=true,lay=3,ease=0,moving=false;
-$('vw').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;vw=b.dataset.v;ease=1;for(const x of $('vw').children)x.classList.toggle('on',x===b)};
+$('vw').onclick=e=>{if(e.target.id==='bgb'){setBg((bgI+1)%BGS.length,true);return}const b=e.target.closest('[data-v]');if(!b)return;vw=b.dataset.v;ease=1;for(const x of $('vw').children)x.classList.toggle('on',x===b)};
 $('c').addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,az,el:el_,t:performance.now()};$('c').setPointerCapture(e.pointerId);up({touch:1})});
 $('c').addEventListener('pointermove',e=>{if(!pd||Math.hypot(e.clientX-pd.x,e.clientY-pd.y)<9&&!pd.mv)return;pd.mv=true;away=true;az=pd.az-(e.clientX-pd.x)*.006;el_=Math.max(.05,Math.min(1.35,pd.el+(e.clientY-pd.y)*.005));idle=0});
 const end=e=>{if(!pd)return;const dx=e.clientX-pd.x,dt=performance.now()-pd.t;if(dt<260&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(e.clientY-pd.y)*2){ease=1;up({nav:dx<0?1:-1})}else if(Math.hypot(dx,e.clientY-pd.y)<8)up({tap:1});pd=null};$('c').addEventListener('pointerup',end);$('c').addEventListener('pointercancel',()=>pd=null);
@@ -135,7 +136,7 @@ const ghost=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});R.shado
 const flat=new Map();S.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial&&o!==fl){const c=o.material.color.clone().multiplyScalar(.55);flat.set(o,[o.material,new T.MeshBasicMaterial({color:c,transparent:o.material.transparent})])}});
 function lite(on){if(rich===!on)return;rich=!on;fl.material=on&&floorRT?new T.MeshBasicMaterial({map:floorRT.texture}):fM;for(const[o,m]of flat){if(on)m[1].opacity=m[0].opacity;o.material=m[on?1:0]}cones.forEach(c=>c.visible=!on)}
 function place(){const as=Math.max(1,1.5/cam.aspect),c=VW[vw],tx=vw==='red'?-.55:vw==='blue'?.55:0,d=ds*as;cam.position.set(tx+Math.sin(az)*Math.cos(el_)*d,ty+Math.sin(el_)*d,Math.cos(az)*Math.cos(el_)*d);cam.lookAt(tx,ty,0);cam.updateMatrixWorld();
- v3.set(cam.position.x,0,cam.position.z).normalize();for(const p of panels){const d=p.n.dot(v3),k=Math.max(0,Math.min(1,(d-.15)/.5));p.f.opacity=.42-.36*k;p.r.opacity=1-.80*k;p.p.opacity=1-.8*Math.max(0,Math.min(1,(p.v.dot(v3)-.45)/.4))}for(const[,m]of flat)m[1].opacity=m[0].opacity;
+ v3.set(cam.position.x,0,cam.position.z).normalize();for(const p of panels){const d=p.n.dot(v3),k=Math.max(0,Math.min(1,(d-.15)/.5));p.f.opacity=.42-.36*k;p.r.opacity=1-.80*k;p.p.opacity=1-Math.max(0,Math.min(1,(p.v.dot(v3)-.45)/.4));p.pm.visible=p.p.opacity>.04;p.r.opacity*=k>.98?0:1}for(const[,m]of flat)m[1].opacity=m[0].opacity;
  for(const F of[FA,FB]){const u=F.un,q=cam.matrixWorldInverse,D=(t,x,y,z)=>t.value.set(x,y,z).normalize().transformDirection(q);D(u.uK,.6-F.G.position.x,5.6,3.4);D(u.uU,0,1,0);D(u.uL,F.red?-1:1,.55,-.9);D(u.uB,0,.5,-1)}}
 function shadows(){for(const F of[FA,FB]){F.m.material=ghost;S.add(F.G)}R.shadowMap.needsUpdate=true}
 function back2(){for(const F of[FA,FB]){F.m.material=F.M;S2.add(F.G)}}
@@ -154,7 +155,7 @@ function loop(ts){requestAnimationFrame(loop);if(paused||document.hidden){last=0
  if(mv){if(!moving){moving=true;size(Math.min(dpr,.7))}lite(true);place();bg.visible=false;S.add(FA.G,FB.G);R.render(S,cam);S2.add(FA.G,FB.G);lay=1}
  else{if(moving||dirty){moving=false;bake()}bg.visible=true;R.render(S2,cam)}
  if(lay>0||FA.wt>.01&&FA.wt<.99||FB.wt>.01&&FB.wt<.99){lay--;lab($('na'),FA,1.98);lab($('nb'),FB,1.98)}}
-requestAnimationFrame(loop);up({ready:1});
+setBg(bgI);requestAnimationFrame(loop);up({ready:1});
 if(DEMO){$('dem').hidden=false;$('dx').onclick=()=>up({close:1});const d={head:0,body:0,leg:0},m=()=>Object.assign({},d);let A={name:'Red Corner',rec:'14-2-0',dmg:m()},B={name:'Blue Corner',rec:'11-3-0',dmg:m()},ck=300,rd=1,n=0,done=0;const snd=()=>set({id:'demo'+done,st:'in',a:A,b:B,rd,rounds:3,clock:Math.floor(ck/60)+':'+String(ck%60).padStart(2,'0'),wc:'Practice fight',top:'',stats:[[B.dmg.head+B.dmg.body+B.dmg.leg,'Strikes landed',A.dmg.head+A.dmg.body+A.dmg.leg]],tick:''});snd();
  const T0=/[?&]fast/.test(location.search)?24:1;for(let i=1;i<T0;i++){B.dmg.head+=i%2;A.dmg.body+=i%3?0:1;A.dmg.head+=i%4?0:1;B.dmg.leg+=i%3?0:1;B.dmg.body+=i%5?0:1}
  setInterval(()=>{if(done&&n++<14)return;if(done){done=0;n=0;ck=300;rd=1;A.dmg=m();B.dmg=m();return snd()}ck-=4;if(ck<=0){if(rd===3){done=1;n=0;const w=A.dmg.head+A.dmg.body+A.dmg.leg<=B.dmg.head+B.dmg.body+B.dmg.leg;return set({id:'demoE',st:'post',a:Object.assign({win:w},A),b:Object.assign({win:!w},B),wc:'Practice fight',res:(w?'Red':'Blue')+' corner wins',how:'Decision after 3 rounds',stats:[],tick:''})}rd++;ck=300}if(Math.random()<.62){const F=Math.random()<.42?A:B,z=ZN[Math.random()<.55?0:Math.random()<.55?1:2];F.dmg=Object.assign({},F.dmg);F.dmg[z]+=1+(Math.random()<.3?1:0)}snd()},1500)}
