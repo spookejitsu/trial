@@ -7,12 +7,12 @@
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #bar{position:fixed;left:28px;bottom:27vh;display:flex;flex-direction:column;align-items:flex-start;gap:10px;transition:opacity .5s}#bar.off{opacity:0;pointer-events:none}
 #bar button{font:700 17px Roboto,system-ui,sans-serif;min-height:50px;min-width:166px;padding:0 22px;border-radius:25px;border:1.5px solid #ffffff55;background:#06222fd9;color:#eafcff;cursor:pointer}#bar button.on{border-color:#ffc24a;background:#5a4210e0}
-#msg{position:fixed;left:0;right:0;top:31vh;text-align:center;color:#eafcff;font:600 17px Roboto,system-ui,sans-serif;text-shadow:0 1px 6px #001a28;padding:0 10vw;pointer-events:none}
+#dots{position:fixed;left:24px;bottom:26px;width:54px;height:54px;border-radius:50%;border:1.5px solid #ffffff55;background:#06222fa8;color:#eafcff;font:800 22px/1 Roboto,system-ui,sans-serif;cursor:pointer;opacity:.6}#msg{position:fixed;left:0;right:0;top:31vh;text-align:center;color:#eafcff;font:600 17px Roboto,system-ui,sans-serif;text-shadow:0 1px 6px #001a28;padding:0 10vw;pointer-events:none}
 </style></head><body>
 <video id="sea" poster="water.jpg" muted loop autoplay playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1" src="water.mp4"></video>
 <canvas id="c" role="img" aria-label="A blue and purple axolotl swimming in a tank"></canvas>
 <div id="msg" role="status"></div>
-<div id="bar" class="off"><button id="feed">Feed</button><button id="call">Call him over</button><button id="see">Let him see you</button></div>
+<button id="dots" aria-label="Tank buttons" aria-expanded="false">•••</button><div id="bar" class="off"><button id="feed">Feed</button><button id="call">Call him over</button><button id="see">Let him see you</button></div>
 <script type="module">
 import * as T from '../octagon/three.js';
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -175,9 +175,11 @@ function step(dt){now+=dt;U.t.value=now%6283.1853;
  for(let i=bub.length;i--;){const b=bub[i],p=b.m.position;p.y+=dt*(.5+b.r*6);p.x+=Math.sin(now*4+b.a)*dt*.12;if(p.y>span(p.z)[1]+.2){S.remove(b.m);bub.splice(i,1)}}
  for(let i=food.length;i--;){const f=food[i],p=f.m.position;if(p.y>f.y)p.y-=dt*.28,p.x+=Math.sin(now*2+f.a)*dt*.06;f.m.rotation.x+=dt;if((f.l-=dt)<0){S.remove(f.m);food.splice(i,1)}}}
 /* ---- touch */
-const bar=$('bar');let hide=0;let wake=()=>{bar.classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>bar.classList.add('off'),6000)};
+const bar=$('bar');let hide=0;const shut=()=>{clearTimeout(hide);bar.classList.add('off');$('dots').setAttribute('aria-expanded','false')};let wake=()=>{bar.classList.remove('off');$('dots').setAttribute('aria-expanded','true');clearTimeout(hide);hide=setTimeout(shut,8000)};
+/* touching the water only reaches the animal; his buttons open from the small round one */
+$('dots').onclick=()=>{bar.classList.contains('off')?wake():shut()};
 const cv=$('c'),pt=e=>finger={x:e.clientX/innerWidth,y:e.clientY/innerHeight};let fT=0;
-cv.addEventListener('pointerdown',e=>{pt(e);clearTimeout(fT);cv.setPointerCapture(e.pointerId);if(mode!=='food'){if(mode!=='glass')toGlass(finger.x,10);until=Math.max(until,now+8)}wake();play()});
+cv.addEventListener('pointerdown',e=>{pt(e);clearTimeout(fT);cv.setPointerCapture(e.pointerId);if(mode!=='food'){if(mode!=='glass')toGlass(finger.x,10);until=Math.max(until,now+8)}shut();play()});
 cv.addEventListener('pointermove',e=>{if(finger&&e.buttons)pt(e)});for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>{clearTimeout(fT);fT=setTimeout(()=>finger=null,1600)});
 function feed(){for(let i=0;i<3;i++){const z=rnd(1.5,3.2),[w,H]=span(z),m=new T.Mesh(bG,fM);m.scale.set(.035,.026,.035);m.position.set(rnd(-.45,.45)*w,H*rnd(.55,.95),z);S.add(m);food.push({m,y:-.55*H,a:rnd(0,6),l:40})}}
 $('feed').onclick=()=>{feed();wake()};$('call').onclick=()=>{toGlass(.5,20);wake()};
@@ -192,11 +194,16 @@ function moved(d){const g=new Float32Array(1728);let s=0,x=0,y=0;for(let i=0;i<1
 $('see').onclick=()=>{wake();st?(camOff(),keep('0')):camOn()};
 try{if(localStorage.getItem('axo_cam')==='1'&&navigator.permissions)navigator.permissions.query({name:'camera'}).then(p=>{if(p.state==='granted')camOn(true)}).catch(()=>{})}catch(e){}
 addEventListener('pagehide',()=>st&&camOff());
+/* the board watches this: still drawing? lost the graphics chip? how long since anyone touched it? */
+window.tank={beat:performance.now(),lost:false,touch:performance.now()};addEventListener('pointerdown',()=>tank.touch=performance.now(),true);
+/* the chip can drop the picture (sleep, low memory). Hide the white box at once; the board then starts a fresh tank */
+$('c').addEventListener('webglcontextlost',()=>{tank.lost=true;$('c').style.display='none'});
+addEventListener('pagehide',()=>{tank.lost=true;$('c').style.display='none';try{R.dispose();R.forceContextLoss();const v=$('sea');v.pause();v.removeAttribute('src');v.load()}catch(e){}});
 /* ---- run */
 const sea=$('sea'),play=()=>{const p=sea.play();p&&p.catch&&p.catch(()=>{})};
 function size(){R.setPixelRatio(dpr);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}addEventListener('resize',size);size();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)play()});
-let n=0,t0=0,slow=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.06,(t-last)/1000||0);if(slow&&t-last<31)return;last=t;step(dt);if(cpu)bend();R.render(S,cam);n++;if(t-t0>1800){const f=n/(t-t0)*1000;window.axFps=f;if(t0&&!document.hidden){if(f<50&&!slow)slow=1;else if(slow&&f<22&&dpr>.6){dpr*=.82;size()}}n=0;t0=t}}
+let n=0,t0=0,slow=0;function loop(t){if(tank.lost)return;requestAnimationFrame(loop);tank.beat=performance.now();const dt=Math.min(.06,(t-last)/1000||0);if(slow&&t-last<31)return;last=t;step(dt);if(cpu)bend();R.render(S,cam);n++;if(t-t0>1800){const f=n/(t-t0)*1000;window.axFps=f;if(t0&&!document.hidden){if(f<50&&!slow)slow=1;else if(slow&&f<22&&dpr>.6){dpr*=.82;size()}}n=0;t0=t}}
 const b=await(await fetch('axo2.bin')).arrayBuffer(),dv=new DataView(b),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));let o=4+hl;const pad=k=>Math.ceil(k/4)*4;
 const pi=new Int16Array(b.slice(o,o+H.n*6));o+=pad(H.n*6);const ni=new Int8Array(b.slice(o,o+H.n*3));o+=pad(H.n*3);const ei=new Uint8Array(b.slice(o,o+H.n*4));o+=H.n*4;const uvA=new Uint16Array(b.slice(o,o+H.n*4));o+=H.n*4;const ix=new Uint16Array(b.slice(o,o+H.f*6)),pf3=new Float32Array(pi.length);for(let i=0;i<pi.length;i++)pf3[i]=pi[i]*H.s;
 const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(pf3,3));bg.setAttribute('normal',new T.BufferAttribute(ni,3,true));bg.setAttribute('ex',new T.BufferAttribute(ei,4,true));bg.setAttribute('auv',new T.BufferAttribute(uvA,2,true));bg.setIndex(new T.BufferAttribute(ix,1));add(bg,mat(['SKIN']));
@@ -219,7 +226,7 @@ function check(){const N=128,rt=new T.WebGLRenderTarget(N,N),px=new Uint8Array(N
  for(const q of parts){S.children.forEach(z=>z.visible=z===q);R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(S,c);R.readRenderTargetPixels(rt,0,0,N,N,px);let n=0;for(let i=0;i<px.length;i+=4)if(px[i+3]>20&&px[i]+px[i+1]+px[i+2]>24)n++;axSeen.push(n);if(n<20||n>N*N*.8)ok=false}
  R.setRenderTarget(null);S.children.forEach((z,i)=>z.visible=vis[i]);rt.dispose();return ok}
 function pick(){const k0=clamp(+Q.get('mode')||0,0,MODES.length-1),sv=[P.clone(),h.clone()];ax.set(V3(0,0,0),V3(.9,0,.45),'rest');for(let i=0;i<6;i++)step(.03);let ok=false;for(let k=k0;k<MODES.length&&!ok;k++){useMode(k);try{ok=check()}catch(e){errs.push(String(e))}}ax.set(sv[0],sv[1],'swim');until=0;
- const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info'),chip=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);window.axInfo={md,ok,chip,errs:errs.slice(0,3),seen:axSeen};if(md>k0||!ok){const t=document.createElement('small');t.style.cssText='color:#eafcffb0;font:500 13px Roboto,sans-serif;max-width:60vw;text-shadow:0 1px 4px #001a28';t.textContent=(ok?'Backup drawing '+md:'This screen could not draw him')+' · '+chip+(errs[0]?' · '+errs[0].slice(0,160):'');bar.append(t);if(!ok){for(const{e}of eyes)e.visible=false;bar.classList.remove('off');wake=()=>{}}}}
+ const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info'),chip=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);window.axInfo={md,ok,chip,errs:errs.slice(0,3),seen:axSeen};if(md>k0||!ok){const t=document.createElement('small');t.style.cssText='color:#eafcffb0;font:500 13px Roboto,sans-serif;max-width:60vw;text-shadow:0 1px 4px #001a28';t.textContent=(ok?'Backup drawing '+md:'This screen could not draw him')+' · '+chip+(errs[0]?' · '+errs[0].slice(0,160):'');bar.append(t);if(!ok){$('dots').remove();for(const{e}of eyes)e.visible=false;bar.classList.remove('off');wake=()=>{}}}}
 window.ax={bend,step,P,h,D,look,eye,go,toGlass,feed,moved,V3,cam,S,R,st:()=>({mode,P:P.toArray(),hov:fold,v,food:food.length,seen,finger}),set:(p,d,m)=>{P.copy(p);h.copy(d).normalize();look.copy(h);D.forEach(q=>q.copy(h));if(m)mode=m;until=now+999;G.copy(p)}};
 pick();if(Q.has('still')){const s=Q.get('still');last=0;cam.position.set(0,0,9);if(s==='side')ax.set(V3(1.1,0,3),V3(1,0,.12),'rest');if(s==='front')ax.set(V3(0,-.2,5.05),V3(0,0,1),'glass');if(s==='q')ax.set(V3(.6,-.2,3.8),V3(.75,0,.7),'rest');for(let i=0;i<90;i++)step(.033);if(cpu)bend();R.render(S,cam);document.title='ready'}else{play();requestAnimationFrame(loop);document.title='ready'}
 </script></body></html>

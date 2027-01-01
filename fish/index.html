@@ -10,7 +10,7 @@
 html,body{height:100%;margin:0;overflow:hidden;background:#020a12;color:#dff6ff;color-scheme:dark;font:700 17px/1.2 "Roboto Mono",Menlo,Consolas,monospace}
 #sea,#tank{position:fixed;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
 #bar{position:fixed;left:0;right:0;bottom:18px;display:flex;flex-wrap:wrap;justify-content:center;padding:0 16px;transition:opacity .5s}
-#bar.off{opacity:0;pointer-events:none}
+#dots{position:fixed;left:24px;bottom:26px;width:54px;height:54px;border-radius:50%;border:1.5px solid #ffffff55;background:#06222fa8;color:#eafcff;font:800 22px/1 Roboto,system-ui,sans-serif;cursor:pointer;opacity:.6}#bar.off{opacity:0;pointer-events:none}
 #bar:focus-within{opacity:1;pointer-events:auto}
 button{margin:5px;min-height:54px;min-width:54px;padding:0 20px;border:2px solid #2b7f9e;border-radius:27px;background:#06202e;color:#dff6ff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:active{background:#0e3f58}
@@ -24,7 +24,7 @@ button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 <body>
 <video id="sea" poster="water.jpg" muted loop autoplay playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1"></video>
 <canvas id="tank" role="img" aria-label="Glowing text fish and shrimp in a tank of moving water"></canvas>
-<div id="bar">
+<button id="dots" hidden aria-label="Tank buttons">•••</button><div id="bar">
 <button id="feed">Feed</button>
 <button id="less" aria-label="Remove a fish">− fish</button>
 <button id="more" aria-label="Add a fish">+ fish</button>
@@ -141,12 +141,12 @@ function draw(){c.clearRect(0,0,W,H);
  for(const s of say){c.globalAlpha=Math.min(1,s.a*1.5);c.fillStyle="#f3ffb0";const w=c.measureText(s.t).width/2;c.fillText(s.t,Math.max(w+8,Math.min(W-w-8,s.x)),s.y)}c.globalAlpha=1}
 
 let fedDirty=false,odd=0;setInterval(()=>{if(fedDirty){fedDirty=false;save()}},3000);
-function loop(t){if(mini&&(odd^=1)){requestAnimationFrame(loop);return}const dt=Math.min(.07,(t-last)/1000||0);last=t;step(dt*slow);draw();if(hideAt&&t>hideAt){hideAt=0;bar.classList.add("off")}requestAnimationFrame(loop)}
+function loop(t){tank.beat=performance.now();if(mini&&(odd^=1)){requestAnimationFrame(loop);return}const dt=Math.min(.07,(t-last)/1000||0);last=t;step(dt*slow);draw();if(hideAt&&t>hideAt){hideAt=0;bar.classList.add("off")}requestAnimationFrame(loop)}
 function wake(){bar.classList.remove("off");hideAt=performance.now()+6000}
 // Keep the tablet's screen on where the browser allows it
 let lock=null;async function stayOn(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}}catch(e){lock=null}}
 
-cv.addEventListener("pointerdown",e=>{const k=W/innerWidth;feed(e.clientX*k,Math.max(U*1.4,Math.min(H*.85,e.clientY*k)));wake();stayOn();seaPlay()});
+cv.addEventListener("pointerdown",e=>{const k=W/innerWidth;feed(e.clientX*k,Math.max(U*1.4,Math.min(H*.85,e.clientY*k)));if(CLOCK){bar.classList.add("off");hideAt=0}else wake();stayOn();seaPlay()});
 $("feed").addEventListener("click",()=>{feed(R(W*.2,W*.8),U*1.5);feed(R(W*.2,W*.8),U*1.5);wake();stayOn()});
 $("more").addEventListener("click",()=>{if(S.n<MAX)S.n++;sync();wake()});
 $("less").addEventListener("click",()=>{if(S.n>1)S.n--;sync();wake()});
@@ -156,9 +156,13 @@ $("full").addEventListener("click",()=>{wake();stayOn();try{const d=document,p=d
 document.addEventListener("fullscreenchange",()=>{$("full").textContent=document.fullscreenElement?"Exit full screen":"Full screen"});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){stayOn();seaPlay()}});
 addEventListener("resize",size);
+/* the board watches this: still drawing? lost the graphics chip? how long since anyone touched it? */
+window.tank={beat:performance.now(),lost:false,touch:performance.now()};addEventListener('pointerdown',()=>tank.touch=performance.now(),true);
+addEventListener("pagehide",()=>{try{sea.pause();sea.removeAttribute("src");sea.load();cv.width=cv.height=1}catch(e){}});cv.addEventListener("contextlost",()=>{tank.lost=true;cv.style.display="none"});
+if(CLOCK){$("dots").hidden=false;$("dots").addEventListener("click",()=>{if(bar.classList.contains("off"))wake();else{bar.classList.add("off");hideAt=0}})}
 if(CLOCK)bar.style.bottom="26vh"; // leaves room for the board's own bar
 if(DOCK||CLOCK||!document.documentElement.requestFullscreen)$("full").hidden=true;
-size();sync();seaPlay();bubble(W*.3,H*.7,4);bubble(W*.7,H*.5,3);wake();requestAnimationFrame(loop);
+size();sync();seaPlay();bubble(W*.3,H*.7,4);bubble(W*.7,H*.5,3);if(CLOCK)bar.classList.add("off");else wake();requestAnimationFrame(loop);
 }
 </script>
 </body>

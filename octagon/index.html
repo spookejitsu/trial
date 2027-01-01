@@ -40,6 +40,7 @@ html:not(.tl) .vw{bottom:10.4em;right:6em}html:not(.tl):not(.mo) .vw,html.ar .vw
 import * as T from './three.js';
 const $=i=>document.getElementById(i),up=m=>{if(parent!==window)parent.postMessage(Object.assign({oct:1},m),'*')},DEMO=/[?&]demo/.test(location.search),BJ=/[?&]v=bjj/.test(location.search),esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'})}catch(e){up({fail:1});throw e}
+$('c').addEventListener('webglcontextlost',()=>{$('c').style.visibility='hidden';up({lost:1})});
 let dpr=Math.min(devicePixelRatio||1,1.25);R.setPixelRatio(dpr);R.info.autoReset=true;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 /* The arena never moves, so it is drawn once per camera angle into a texture (bake). Each frame then only draws that picture plus the two fighters (scene S2). */
 const v3=new T.Vector3(),S2=new T.Scene(),S=new T.Scene();S.background=new T.Color(0x04060c);S.fog=new T.Fog(0x050914,9,22);const cam=new T.PerspectiveCamera(33,1,.1,60);
