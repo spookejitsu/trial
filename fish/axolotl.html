@@ -16,37 +16,41 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <script type="module">
 import * as T from '../octagon/three.js';
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0,0);R.outputColorSpace=T.LinearSRGBColorSpace;let dpr=Math.min(devicePixelRatio||1,1);
+/* The wall tablet has a Mali-450: old WebGL 1 only, no textures in vertex shaders and only "mediump" in fragment shaders.
+   So: never write a precision in a fragment shader, no texelFetch/textureLod/derivatives, and work texture positions out in the vertex shader. */
+const OPT={antialias:true,alpha:true,powerPreference:'high-performance'};if(Q.has('gl1'))OPT.context=$('c').getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:false,premultipliedAlpha:true});
+const R=new T.WebGLRenderer({...OPT,canvas:$('c'),antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0,0);R.outputColorSpace=T.LinearSRGBColorSpace;let dpr=Math.min(devicePixelRatio||1,1);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40);cam.position.set(0,0,9);
 const NB=16,X0=-.05,SEG=.29,SC=.62; // spine joints, first joint, spacing, overall size
-/* ---- textures made here: skin detail and the moving light pattern */
-const tex=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n);f(d.data,n);g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;return t};
+/* ---- pictures painted ahead of time: skin colour, skin bumps, cloudy noise, and the moving light pattern */
+const pic=(f,rep)=>new Promise((ok,no)=>{new T.TextureLoader().load(f,t=>{if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=2;ok(t)},undefined,no)});
+const[skin,bump,noise,caus]=await Promise.all([pic('axo_skin.jpg'),pic('axo_bump.jpg'),pic('axo_noise.jpg',1),pic('axo_light.jpg',1)]);
 let sd=7;const rd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-const grid=k=>{const a=new Float32Array(k*k).map(rd);return(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),f=x-X,g=y-Y,u=f*f*(3-2*f),v=g*g*(3-2*g),q=(i,j)=>a[((j%k+k)%k)*k+((i%k+k)%k)];return(q(X,Y)*(1-u)+q(X+1,Y)*u)*(1-v)+(q(X,Y+1)*(1-u)+q(X+1,Y+1)*u)*v}};
-const cells=k=>{const p=Array.from({length:k*k},()=>[rd(),rd(),rd()]);return(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);let a=9,b=9,r=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=p[(((Y+j)%k+k)%k)*k+(((X+i)%k+k)%k)],d=Math.hypot(X+i+q[0]-x,Y+j+q[1]-y);if(d<a){b=a;a=d;r=q[2]}else if(d<b)b=d}return[a,b,r]}};
-const skin=tex(512,(d,n)=>{const g1=grid(8),g2=grid(16),g3=grid(32),g4=grid(64),c1=cells(64),c2=cells(22),c3=cells(9);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n,v=y/n,o=(y*n+x)*4,w=(g3(u*32,v*32)-.5)*.5,a=c1(u*64+w,v*64+w),b=c2(u*22+w,v*22-w),e=c3(u*9+w*1.4,v*9-w*1.4),fb=g1(u*8,v*8)*.5+g2(u*16,v*16)*.28+g3(u*32,v*32)*.15+g4(u*64,v*64)*.07;
- d[o]=255*clamp((a[1]-a[0])*1.1+.25,0,1);/* fine grain */ d[o+1]=255*clamp(fb,0,1);/* clouds */ d[o+2]=255*(b[2]>.55?clamp(1.25-b[0]/(.10+.16*b[2]),0,1):0);/* small pale flecks */ d[o+3]=255*(1-(e[2]>.3?clamp(1.5-e[0]/(.2+.22*e[2])+(fb-.5)*1.5,0,1):0)*.99)/* dark spots */;if(d[o+3]<2)d[o+3]=2}});skin.premultiplyAlpha=false;
-/* slopes of the fine skin grain, for small bumps that stay steady as he moves */
-const bump=tex(512,(d,n)=>{const c=cells(72),g=grid(32),g2=grid(80),H=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=c(x/n*72,y/n*72);H[y*n+x]=clamp((a[1]-a[0])*1.5,0,1)*.55+g(x/n*32,y/n*32)*.9+g2(x/n*80,y/n*80)*.35}for(let y=0;y<n;y++)for(let x=0;x<n;x++){const o=(y*n+x)*4,q=(i,j)=>H[((y+j+n)%n)*n+(x+i+n)%n];d[o]=128+clamp((q(1,0)-q(-1,0))*300,-127,127);d[o+1]=128+clamp((q(0,1)-q(0,-1))*-300,-127,127);d[o+2]=255*clamp(H[y*n+x]/1.8,0,1);d[o+3]=255}});
-const caus=tex(256,(d,n)=>{const a=cells(7),b=cells(11);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=a(x/n*7,y/n*7),q=b(x/n*11,y/n*11),o=(y*n+x)*4;d[o]=255*Math.pow(clamp(1-(p[1]-p[0])*1.5,0,1),4);d[o+1]=255*Math.pow(clamp(1-(q[1]-q[0])*1.5,0,1),4);d[o+2]=0;d[o+3]=255}});
 /* ---- one shader for all his parts. Every vertex follows the spine joints in B */
-const LP=[V3(-.5,-.17,.27),V3(-.5,-.17,-.27),V3(-2.02,-.13,.21),V3(-2.02,-.13,-.21)],U={B:{value:Array.from({length:NB},()=>new T.Matrix4())},t:{value:0},sk:{value:skin},ca:{value:caus},bm:{value:bump},mo:{value:0},fl:{value:0},br:{value:0},px:{value:1}};
+const LP=[V3(-.5,-.17,.27),V3(-.5,-.17,-.27),V3(-2.02,-.13,.21),V3(-2.02,-.13,-.21)],U={B:{value:Array.from({length:NB+4},()=>new T.Matrix4())},t:{value:0},sk:{value:skin},ca:{value:caus},bm:{value:bump},nz:{value:noise},co:{value:new T.Vector4()},mo:{value:0},fl:{value:0},br:{value:0}};
 const SS='float ss(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*(3.-2.*x);}float sq(float x){return x*x;}';
-const JA=new Float32Array((NB+4)*16),JT=new T.DataTexture(JA,4,NB+4,T.RGBAFormat,T.FloatType);JT.needsUpdate=true;U.jt={value:JT};
-const VS=`uniform highp sampler2D jt;uniform float t,mo,fl,br;${SS}
+const JA=new Float32Array((NB+4)*16);
+const VS=`precision highp float;uniform mat4 B[${NB+4}];uniform vec4 co;uniform float t,mo,fl,br;${SS}
 #ifdef CPU
 attribute vec3 cp,cn,c1,c2;
-#else
-mat4 J(int i){return mat4(texelFetch(jt,ivec2(0,i),0),texelFetch(jt,ivec2(1,i),0),texelFetch(jt,ivec2(2,i),0),texelFetch(jt,ivec2(3,i),0));}
 #endif
-attribute vec4 ex;varying vec3 rp,rn,wp,wn;varying vec4 vx;varying vec3 mx,my;
+#ifdef SKIN
+attribute vec2 auv;
+#endif
+attribute vec4 ex;varying vec3 rp,rn,wp,wn,mx,my;varying vec4 vx;varying vec2 u1,u2,u3,u4;
 float ml(float x){return mix(.022,-.066,ss(.36,.80,x));}
-void main(){vec3 p=position,n=normal;rp=p;rn=n;vx=ex;
+void main(){vec3 p=position,n=normal,ix=vec3(1.,0.,0.),iy=vec3(0.,1.,0.);rp=p;rn=n;vx=ex;u1=p.xy*.42;u2=p.xy*vec2(.9,2.6);
+#ifdef SKIN
+ u1=auv;u2=auv;
+#endif
+#ifdef GILL
+ u1=p.xy*1.7;
+#endif
 #ifdef CPU
  wp=cp;wn=cn;mx=c1;my=c2;gl_Position=projectionMatrix*viewMatrix*vec4(cp,1.);
 #else
 #ifdef SKIN
- int l=int(ex.z*255./60.+.5);mat4 Lm=J(${NB}+l);vec3 q=(Lm*vec4(p,1.)).xyz;p=mix(p,q,ex.y);n=normalize(mix(n,(Lm*vec4(n,0.)).xyz,ex.y));
+ int l=int(ex.z*4.25+.5);mat4 Lm=B[l+${NB}];p=mix(p,(Lm*vec4(p,1.)).xyz,ex.y);n=normalize(mix(n,(Lm*vec4(n,0.)).xyz,ex.y));ix=mix(ix,Lm[0].xyz,ex.y);iy=mix(iy,Lm[1].xyz,ex.y);
  float j=ss(.34,.50,p.x)*ss(ml(p.x)+.008,ml(p.x)-.010,p.y)*(1.-ex.y);p.y-=mo*j*(p.x-.28)*.42;
  float th=exp(-sq((p.x-.12)/.28))*ss(.05,-.25,p.y)*(1.-ex.y);p+=n*th*br*.035;
 #endif
@@ -57,60 +61,33 @@ void main(){vec3 p=position,n=normal;rp=p;rn=n;vx=ex;
  #endif
 #endif
  float u=clamp((${X0.toFixed(3)}-p.x)/${SEG.toFixed(3)},0.,${NB-1}.001);int i=int(min(floor(u),${NB-2}.));float f=u-float(i);f=f*f*(3.-2.*f)*.35+f*.65;f=min(f,1.);
- mat4 m0=J(i),m1=J(i+1);vec4 a=m0*vec4(p.x-(${X0.toFixed(3)}-${SEG.toFixed(3)}*float(i)),p.yz,1.),b=m1*vec4(p.x-(${X0.toFixed(3)}-${SEG.toFixed(3)}*float(i+1)),p.yz,1.);
- vec4 w4=mix(a,b,f);wp=w4.xyz;mx=mix(m0[0].xyz,m1[0].xyz,f);my=mix(m0[1].xyz,m1[1].xyz,f);wn=mix((m0*vec4(n,0.)).xyz,(m1*vec4(n,0.)).xyz,f);gl_Position=projectionMatrix*viewMatrix*w4;
+ mat4 m0=B[i],m1=B[i+1];vec4 a=m0*vec4(p.x-(${X0.toFixed(3)}-${SEG.toFixed(3)}*float(i)),p.yz,1.),b=m1*vec4(p.x-(${X0.toFixed(3)}-${SEG.toFixed(3)}*float(i+1)),p.yz,1.);
+ vec4 w4=mix(a,b,f);wp=w4.xyz;mx=mix((m0*vec4(ix,0.)).xyz,(m1*vec4(ix,0.)).xyz,f);my=mix((m0*vec4(iy,0.)).xyz,(m1*vec4(iy,0.)).xyz,f);wn=mix((m0*vec4(n,0.)).xyz,(m1*vec4(n,0.)).xyz,f);gl_Position=projectionMatrix*viewMatrix*w4;
 #endif
+ u3=wp.xz*.34+wp.y*.12+co.xy;u4=wp.xz*.27+wp.y*.10+co.zw;
 }`;
-const FS=`precision highp float;uniform sampler2D sk,ca,bm;uniform float t,mo,px;varying vec3 rp,rn,wp,wn,mx,my;varying vec4 vx;
+const FS=`uniform sampler2D sk,ca,bm,nz;varying vec3 rp,rn,wp,wn,mx,my;varying vec4 vx;varying vec2 u1,u2,u3,u4;
 ${SS}
-#ifdef LITE
-#define TL(s,u,l) texture2D(s,u)
-#else
-#define TL(s,u,l) textureLod(s,u,l)
-#endif
-float ml(float x){return mix(.022,-.066,ss(.36,.80,x));}
-vec3 env(vec3 r){float u=r.y*.5+.5;vec3 c=mix(vec3(.015,.05,.07),vec3(.10,.30,.36),ss(.2,.75,u));c+=vec3(.75,.95,1.)*ss(.80,.97,u)*(.7+.5*sin(r.x*9.+t*.7)*sin(r.z*8.-t*.5));return c;}
+vec3 env(vec3 r){float u=r.y*.5+.5;vec3 c=mix(vec3(.015,.05,.07),vec3(.10,.30,.36),ss(.2,.75,u));c+=vec3(.75,.95,1.)*ss(.80,.97,u)*(.7+.5*sin(r.x*9.)*sin(r.z*8.));return c;}
 void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.,ao=1.,thin=0.,wet=1.,gw=.5;vec3 alb;
 #ifdef SKIN
- vec3 b=abs(normalize(rn));b=pow(b,vec3(4.));b/=b.x+b.y+b.z;vec3 q=rp,X=normalize(mx),Y=normalize(my),Zz=cross(X,Y);
- // the two flat projections that face this spot best, blended; fine detail fades out where they swap
- vec2 pa,pb;float wa;vec3 ax,ay;if(b.x>=b.y&&b.x>=b.z){pa=q.zy;ax=Zz;ay=Y;if(b.y>b.z){pb=q.xz;wa=b.x/(b.x+b.y);}else{pb=q.xy;wa=b.x/(b.x+b.z);}}else if(b.z>=b.y){pa=q.xy;ax=X;ay=Y;if(b.x>b.y){pb=q.zy;wa=b.z/(b.z+b.x);}else{pb=q.xz;wa=b.z/(b.z+b.y);}}else{pa=q.xz;ax=X;ay=Zz;if(b.x>b.z){pb=q.zy;wa=b.y/(b.y+b.x);}else{pb=q.xy;wa=b.y/(b.y+b.z);}}
- float fa=clamp(wa*2.-1.,0.,1.),ld=log2(length(cameraPosition-wp)*px);
- vec4 s1=mix(TL(sk,pb*.42,ld-1.25),TL(sk,pa*.42,ld-1.25),wa),s2=mix(vec4(.5,.5,0.,1.),TL(sk,pa*1.7,ld+.76),fa);
- gw=s2.g;ao=vx.x;float leg=vx.y;float up=clamp(rn.y*.55+.5+rp.y*.55,0.,1.);up=mix(up,clamp(.55+rn.y*.35,0.,1.),leg);
- float hue=ss(.34,.64,s1.g+.16*sin(rp.x*1.9+.6));
- vec3 blue=vec3(.030,.085,.225),purp=vec3(.092,.046,.205);
- vec3 mid=mix(blue,purp,hue),back=mid*vec3(.48,.46,.54),bel=mix(vec3(.17,.20,.36),vec3(.25,.16,.32),hue);
- alb=mix(bel,mid,ss(.10,.46,up+(s1.g-.5)*.35));alb=mix(alb,back,ss(.55,1.,up+(s2.g-.5)*.3));
- float sp=(1.-s1.a)*ss(.22,.55,up);alb=mix(alb,vec3(.008,.011,.034),sp*.86);float sp2=ss(.52,.34,s2.g)*ss(.3,.6,up);alb*=1.-.45*sp2;
- float fk=s1.b*ss(.25,.5,up)*(1.-sp*.5);alb=mix(alb,mix(vec3(.13,.30,.50),vec3(.30,.22,.50),hue),fk*.62);
- alb*=.62+.76*s2.g;
- thin=vx.w;alb=mix(alb,vec3(.22,.11,.25),thin*.55);
- float sn=ss(.72,1.12,rp.x)*(1.-leg);alb=mix(alb,alb*1.15+vec3(.010,.005,.018),sn*.7);
- // small skin bumps
- vec2 gg=(TL(bm,pa*1.3,ld+.4).rg-.5)+(TL(bm,pa*.5+.3,ld-1.).rg-.5)*.7;N=normalize(N-(ax*gg.x+ay*gg.y)*.66*fa*ss(.12,.62,dot(N,V)));
- // mouth line, lips, nostrils
- float m=ss(.335,.43,rp.x)*(1.-leg),dyy=rp.y-ml(rp.x),ln=exp(-sq(dyy/.0105))*m;alb=mix(alb,vec3(.012,.006,.022),ln*.93);ao*=1.-.55*exp(-sq(dyy/.035))*m;alb+=vec3(.022,.011,.030)*exp(-sq((dyy+.030)/.016))*m;
- float inn=mo*m*ss(.012,.006,abs(dyy));alb=mix(alb,vec3(.10,.015,.045),inn*.6);
- float ns=length(vec3(rp.x-1.045,rp.y-.012,abs(rp.z)-.185));alb*=1.-.92*ss(.022,.012,ns);
- float er=length(vec3(rp.x-.618,rp.y-.196,abs(rp.z)-.408));ao*=mix(1.,ss(.055,.105,er),.85);alb=mix(alb,alb*.5,ss(.10,.075,er));
- wet*=1.-ln*.8;
+ vec3 a=texture2D(sk,u1).rgb;alb=a*a*.625;vec3 nt=texture2D(bm,u2).rgb*2.-1.,X=normalize(mx),Y=normalize(my);vec3 Nb=normalize(X*nt.x+Y*nt.y+cross(X,Y)*nt.z);N=normalize(mix(N,Nb,.45+.55*ss(.05,.55,dot(N,V))));ao=vx.x;thin=vx.w;gw=.5;
 #endif
 #ifdef GILL
  if(dot(N,V)<0.)N=-N;
  #ifdef HAIR
  alb=mix(mix(vec3(.060,.016,.090),vec3(.160,.022,.110),vx.w),mix(vec3(.10,.085,.30),vec3(.33,.075,.26),vx.w),vx.x);ao=mix(.35,1.,vx.x);thin=.55;wet=.22;
  #else
- vec4 s2=texture2D(sk,rp.xy*1.7);alb=mix(vec3(.055,.045,.145),vec3(.125,.032,.135),vx.y)*(.35+1.3*s2.g);ao=mix(.55,1.,vx.y);thin=.18;wet=.6;
+ float s2=texture2D(nz,u1).r;alb=mix(vec3(.055,.045,.145),vec3(.125,.032,.135),vx.y)*(.35+1.3*s2);ao=mix(.55,1.,vx.y);thin=.18;wet=.6;
  #endif
 #endif
 #ifdef FIN
- if(dot(N,V)<0.)N=-N;vec4 s1=texture2D(sk,rp.xy*.42),s2=texture2D(sk,rp.xy*vec2(.9,2.6));float hue=ss(.34,.64,s1.g+.16*sin(rp.x*1.9+.6));
- alb=mix(vec3(.040,.090,.235),vec3(.115,.055,.220),hue);float ve=ss(.35,.8,s2.g);alb=mix(alb,alb*.45,(1.-s1.a)*.75*(1.-vx.x*.5));alb=mix(alb,vec3(.17,.17,.38),vx.x*.5);alb*=.75+.5*ve;thin=.55;al=mix(.96,.34,pow(max(vx.x,1e-4),2.2))*ss(1.,.93,vx.x);al*=vx.y;
+ if(dot(N,V)<0.)N=-N;vec3 s1=texture2D(nz,u1).rgb;float s2=texture2D(nz,u2).r;float hue=ss(.34,.64,s1.r+.16*sin(rp.x*1.9+.6));
+ alb=mix(vec3(.040,.090,.235),vec3(.115,.055,.220),hue);float ve=ss(.35,.8,s2);alb=mix(alb,alb*.45,(1.-s1.g)*.75*(1.-vx.x*.5));alb=mix(alb,vec3(.17,.17,.38),vx.x*.5);alb*=.75+.5*ve;thin=.55;al=mix(.96,.34,pow(max(vx.x,1e-4),2.2))*ss(1.,.93,vx.x);al*=vx.y;
 #endif
  // light from the surface, soft light from the room in front of the glass
  vec3 L=normalize(vec3(.28,1.,.38)),F=normalize(vec3(-.15,.10,1.));
- float nl=dot(N,L),wr=clamp((nl+.45)/1.45,0.,1.),c1=texture2D(ca,wp.xz*.34+vec2(t*.021,t*.013)+wp.y*.12).r,c2=texture2D(ca,wp.xz*.27-vec2(t*.017,-t*.019)+wp.y*.10).g,cs=c1*c2*2.6+(c1+c2)*.22;
+ float nl=dot(N,L),wr=clamp((nl+.45)/1.45,0.,1.),c1=texture2D(ca,u3).r,c2=texture2D(ca,u4).g,cs=c1*c2*2.6+(c1+c2)*.22;
  vec3 key=vec3(1.45,2.0,1.95)*(.80+1.7*cs*ss(0.,.5,nl));
  vec3 sss=vec3(.60,.22,.42)*(ss(-.35,.15,nl)-ss(.05,.55,nl))*.55;
  vec3 amb=mix(vec3(.10,.20,.21),vec3(.34,.68,.74),N.y*.5+.5)*1.15;
@@ -121,7 +98,18 @@ void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.,ao=1
  col+=env(reflect(-V,N))*fre*wet*mix(.35,1.,ao)+vec3(1.,1.1,1.1)*(pow(nh,70.)*.42*gl+pow(nh,14.)*.055)*wet*ao*step(0.,nl)+vec3(.8,.95,1.)*pow(nh2,48.)*.13*wet*ao*gl;
  float ds=max(0.,length(cameraPosition-wp)-4.);col=mix(col,vec3(.022,.115,.145),1.-exp(-ds*.085));
  col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),al);}`;
-const FP=`precision highp float;varying vec3 rp,rn,wp,wn;varying vec4 vx;void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.;vec3 c=mix(vec3(.42,.38,.62),mix(vec3(.16,.28,.56),vec3(.34,.20,.52),.5+.5*sin(rp.x*3.+rp.z*2.)),clamp(rn.y+.6,0.,1.));
+const FM=`uniform sampler2D sk;varying vec3 rp,rn,wp,wn;varying vec4 vx;varying vec2 u1;void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.;vec3 c;
+#ifdef SKIN
+ c=texture2D(sk,u1).rgb*.95;c*=.5+.5*vx.x;
+#endif
+#ifdef GILL
+ c=mix(vec3(.26,.14,.34),vec3(.58,.28,.56),vx.x*.6+vx.y*.4);if(dot(N,V)<0.)N=-N;
+#endif
+#ifdef FIN
+ c=vec3(.34,.34,.58);al=(1.-.6*vx.x)*vx.y;if(dot(N,V)<0.)N=-N;
+#endif
+ float d=.55+.45*max(dot(N,V),0.)+.35*N.y;vec3 H=normalize(vec3(.28,1.,.38)+V);float h=max(dot(N,H),0.);h*=h;h*=h;h*=h;gl_FragColor=vec4(c*d*vec3(.88,1.06,1.06)+h*h*.14,al);}`;
+const FP=`varying vec3 rp,rn,wp,wn;varying vec4 vx;void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.;vec3 c=mix(vec3(.42,.38,.62),mix(vec3(.16,.28,.56),vec3(.34,.20,.52),.5+.5*sin(rp.x*3.+rp.z*2.)),clamp(rn.y+.6,0.,1.));
 #ifdef GILL
  c=vec3(.50,.20,.46);
 #endif
@@ -141,8 +129,8 @@ const geo=(P,N,E,I)=>{const g=new T.BufferGeometry();g.setAttribute('position',n
  const tube=(pts,rad,k,P,N,E,I,ex)=>{const st=P.length/3,up=V3(0,0,0);for(let i=0;i<pts.length;i++){const d=pts[Math.min(i+1,pts.length-1)].clone().sub(pts[Math.max(i-1,0)]).normalize(),a=V3(.31,.52,.79).cross(d).normalize(),b=d.clone().cross(a);for(let j=0;j<k;j++){const q=j/k*Math.PI*2,n=a.clone().multiplyScalar(Math.cos(q)).addScaledVector(b,Math.sin(q)),r=rad(i/(pts.length-1));P.push(pts[i].x+n.x*r,pts[i].y+n.y*r,pts[i].z+n.z*r);N.push(n.x,n.y,n.z);E.push(...ex(i/(pts.length-1)))}}for(let i=0;i<pts.length-1;i++)for(let j=0;j<k;j++){const a=st+i*k+j,b=st+i*k+(j+1)%k;I.push(a,b,a+k,b,b+k,a+k)}};
  for(const sg of[-1,1])for(let g=0;g<3;g++){const A=[[.74,.60,-.22],[.42,.92,-.30],[.02,.98,-.36]][g],len=[.80,.98,.86][g],bs=V3(-.10-.085*g,.155-.10*g,.335+.02*g),cu=[.10,.30,.34][g],id=(g+(sg>0?3:0))/6+.05,at=u=>{const d=len*u;return V3(bs.x+A[2]*d-.16*u*u,bs.y+A[0]*d+cu*u*u*.8-.10*u*(1-u),(bs.z+A[1]*d-.10*u*u)*sg)},pts=Array.from({length:14},(_,i)=>at(i/13));
   tube(pts,u=>(.047*(1-u)**.75+.009)*(1+.35*Math.exp(-u*14)),9,P,N,E,I,u=>[0,u,id,0]);
-  for(let i=0;i<180;i++){const u=.07+.93*(i+rd()*.8)/180,o=at(Math.min(u,1)),d=at(Math.min(1,u+.03)).sub(at(u-.03)).normalize(),row=i%2?1:-1,out=V3(-.55,.0,0).addScaledVector(d.clone().cross(V3(1,0,0)).normalize(),row*.85).addScaledVector(d,.42+.35*rd()).add(V3(rd()-.5,rd()-.5,rd()-.5).multiplyScalar(.45)).normalize(),L=(.13+.25*Math.sin(Math.PI*Math.min(1,u*.80+.14)))*(.7+.5*rd()),c=rd(),dr=rd()*.13+.06,q=Array.from({length:4},(_,k)=>{const w=k/3;return o.clone().addScaledVector(out,L*w).add(V3(-.05*w*w,-dr*w*w,0))});
-   tube(q,w=>.0084*(1-w*.70),3,hP,hN,hE,hI,w=>[w,u,id,c])}}
+  for(let i=0;i<150;i++){const u=.07+.93*(i+rd()*.8)/150,o=at(Math.min(u,1)),d=at(Math.min(1,u+.03)).sub(at(u-.03)).normalize(),row=i%2?1:-1,out=V3(-.55,.0,0).addScaledVector(d.clone().cross(V3(1,0,0)).normalize(),row*.85).addScaledVector(d,.42+.35*rd()).add(V3(rd()-.5,rd()-.5,rd()-.5).multiplyScalar(.45)).normalize(),L=(.13+.25*Math.sin(Math.PI*Math.min(1,u*.80+.14)))*(.7+.5*rd()),c=rd(),dr=rd()*.13+.06,q=Array.from({length:4},(_,k)=>{const w=k/3;return o.clone().addScaledVector(out,L*w).add(V3(-.05*w*w,-dr*w*w,0))});
+   tube(q,w=>.0092*(1-w*.70),3,hP,hN,hE,hI,w=>[w,u,id,c])}}
  add(geo(P,N,E,I),mat(['GILL']));add(geo(hP,hN,hE,hI),mat(['GILL','HAIR']))}
 /* ---- tail fin: a thin see-through sheet above and below the tail */
 {const P=[],N=[],E=[],I=[],NX=96,NY=7,hh=x=>{const k=[[-4.3,0],[-4.0,.07],[-3.4,.145],[-2.8,.215],[-2.35,.27],[-2,.31],[-1.6,.33],[-1.1,.335],[-.65,.30]];for(let i=0;i<k.length-1;i++)if(x<=k[i+1][0]){const u=clamp((x-k[i][0])/(k[i+1][0]-k[i][0]),0,1);return k[i][1]+(k[i+1][1]-k[i][1])*u}return .3},sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -162,11 +150,11 @@ function roam(){const q=Math.random();if(q<.30){const[w]=span(.6);go('rest',V3(r
 const q1=new T.Quaternion(),I3=V3(1,0,0),UP=V3(0,1,0),tmp=V3(),m4=new T.Matrix4();
 const turn=(d,to,mx)=>{const a=d.angleTo(to);if(a<1e-4)return d;if(a>Math.PI-.02){to=to.clone().add(V3(.1,0,.2)).normalize()}return d.lerp(to,1).copy(d).applyQuaternion(q1.setFromUnitVectors(d,to))&&d};
 const toward=(d,to,mx)=>{const a=d.angleTo(to);if(a<1e-4)return;let g=to;if(a>3.0)g=to.clone().add(V3(0,0,.5)).normalize();q1.setFromUnitVectors(d,g);const f=Math.min(1,mx/a);d.applyQuaternion(new T.Quaternion().slerp(q1,f)).normalize()};
-function step(dt){now+=dt;U.t.value=now;
+function step(dt){now+=dt;U.t.value=now%6283.1853;
  if(now>until){if(mode==='glass'||now<visit)roam();else{toGlass(rnd(.3,.7));visit=now+rnd(35,60)}}
  let f0=null,fd=99;for(const f of food){const d=f.m.position.distanceTo(P);if(d<fd){fd=d;f0=f}}
  const nose=tmp.copy(look).multiplyScalar(1.05*SC).add(P).clone();let want=V3(),sp=0;
- if(f0){want.copy(f0.m.position).sub(P);sp=clamp(want.length()*.9,.35,1.5);if(mode!=='food')mode='food';const dn=f0.m.position.distanceTo(nose);if(dn<.55)mT=1;if(dn<.20){S.remove(f0.m);food.splice(food.indexOf(f0),1);mT=0;flick=1;bubble(nose,.03)}else if(dn<.5)f0.m.position.lerp(nose,Math.min(1,dt*7))}
+ if(f0){want.copy(f0.m.position).sub(P);sp=clamp(want.length()*.9,.35,1.5);if(mode!=='food')mode='food';const dn=f0.m.position.distanceTo(nose);if(dn<.55)mT=.5;if(dn<.20){S.remove(f0.m);food.splice(food.indexOf(f0),1);mT=0;flick=1;bubble(nose,.03)}else if(dn<.5)f0.m.position.lerp(nose,Math.min(1,dt*7))}
  else{if(mode==='food'){mT=0;toGlass(.5,8)}if(finger&&mode==='glass'){const q=at(clamp(finger.x,.14,.86),clamp(finger.y+.08,.56,.84),ZG);G.lerp(q,Math.min(1,dt*2.2));until=Math.max(until,now+4)}want.copy(G).sub(P);const d=want.length();sp=mode==='glass'?clamp(d*.75,0,1.25):mode==='rest'?clamp(d*.7,0,.6):.42;if(mode==='swim'&&d<.7)until=now}
  const dist=want.length(),hov=mode==='glass'&&dist<.9||mode==='rest'&&dist<.30;
  if(hov){const to=mode==='glass'?V3(clamp(-P.x*.10+(eye.x-P.x)*.05,-.25,.25),.04+.03*Math.sin(now*.6),1).normalize():V3(h.x,0,Math.max(h.z,.25)).normalize();toward(h,to,dt*1.5);P.addScaledVector(want,Math.min(1,dt*(mode==='glass'?1.5:1.1)));v+=(0-v)*Math.min(1,dt*2);if(mode==='glass')P.y+=Math.sin(now*.9)*.0009*60*dt*.6}
@@ -179,10 +167,10 @@ function step(dt){now+=dt;U.t.value=now;
  const act=clamp(v*1.5+(hov&&mode==='glass'?.28:0),.05,1.15);ph+=dt*(1.5+act*6.2);D[0].copy(look);tmp.copy(look).lerp(h,.55).normalize();toward(D[1],tmp,9);for(let i=2;i<NB;i++){const pv=i===2?h:D[i-1],a=D[i].angleTo(pv),r=(hov?.9:Math.max(.9,v/(SEG*SC)*1.25))*dt;D[i].lerp(pv,Math.min(1,r)).normalize();const mx=.30;const a2=D[i].angleTo(pv);if(a2>mx){q1.setFromUnitVectors(pv,D[i]);D[i].copy(pv).applyQuaternion(new T.Quaternion().slerp(q1,mx/a2))}if(mode==='rest')D[i].y*=1-Math.min(1,dt*.8);if(mode==='glass'&&hov){D[i].y+=dt*.10*(i/NB);D[i].x+=dt*.10*Math.sin(now*.13)*(i/NB);D[i].normalize()}}
  const pos=P.clone();for(let i=0;i<NB;i++){const d=D[i].clone(),k=i/(NB-1),am=act*(.03+.62*k*k+.10*k),yw=i<1?-act*.05*Math.sin(ph+.4):am*Math.sin(ph-i*.52);d.applyAxisAngle(UP,yw);const lat=tmp.copy(d).cross(UP).normalize().clone(),up=lat.clone().cross(d).normalize(),ro=roll*(i<2?1:Math.max(0,1-k*2));if(ro){lat.applyAxisAngle(d,ro);up.applyAxisAngle(d,ro)}if(i>0){pos.addScaledVector(J[i-1],-SEG*SC*.5).addScaledVector(d,-SEG*SC*.5)}J[i].copy(d);U.B.value[i].makeBasis(d,up,lat).scale(V3(SC,SC,SC)).setPosition(pos)}
  // legs: folded back to swim, spread to rest or hover, toes paddling
- fold+=((hov?(mode==='rest'?0:.34):clamp(.35+v*1.1,0,1))-fold)*Math.min(1,dt*2);for(let l=0;l<4;l++){const s=l%2?-1:1,hd=l>1,a=V3(hd?.06:.10,-.48,.52*s).normalize(),b=V3(-.95,-.22,.22*s).normalize(),pd=(mode==='rest'&&hov?.03:.20)*Math.sin(now*2.1+l*1.7+(hd?1:0));q1.setFromUnitVectors(a,b);const q=new T.Quaternion().slerp(q1,fold*.92);q.premultiply(new T.Quaternion().setFromAxisAngle(V3(0,.35*s,1).normalize(),pd));m4.makeRotationFromQuaternion(q);const c=LP[l],e=m4.elements,w=c.clone().applyMatrix4(m4);e[12]=c.x-w.x;e[13]=c.y-w.y;e[14]=c.z-w.z;JA.set(e,(NB+l)*16)}
- for(let i=0;i<NB;i++)JA.set(U.B.value[i].elements,i*16);JT.needsUpdate=true;
+ fold+=((hov?(mode==='rest'?0:.34):clamp(.35+v*1.1,0,1))-fold)*Math.min(1,dt*2);for(let l=0;l<4;l++){const s=l%2?-1:1,hd=l>1,a=V3(hd?.06:.10,-.48,.52*s).normalize(),b=V3(-.95,-.22,.22*s).normalize(),pd=(mode==='rest'&&hov?.03:.20)*Math.sin(now*2.1+l*1.7+(hd?1:0));q1.setFromUnitVectors(a,b);const q=new T.Quaternion().slerp(q1,fold*.92);q.premultiply(new T.Quaternion().setFromAxisAngle(V3(0,.35*s,1).normalize(),pd));m4.makeRotationFromQuaternion(q);const c=LP[l],e=m4.elements,w=c.clone().applyMatrix4(m4);e[12]=c.x-w.x;e[13]=c.y-w.y;e[14]=c.z-w.z;JA.set(e,(NB+l)*16);U.B.value[NB+l].fromArray(e)}
+ for(let i=0;i<NB;i++)JA.set(U.B.value[i].elements,i*16);const fx=x=>x-Math.floor(x);U.co.value.set(fx(now*.021),fx(now*.013),fx(-now*.017),fx(now*.019));
  // gill flicks, breathing, a small gulp now and then
- if(now>nflick){flick=1;nflick=now+rnd(3.5,9);if(Math.random()<.3)mT=.55,setTimeout(()=>{if(!food.length)mT=0},260)}flick=Math.max(0,flick-dt*2.2);U.fl.value+=(Math.sin(Math.min(1,flick)*Math.PI)+clamp(v*.45,0,.5)-U.fl.value)*Math.min(1,dt*9);mouth+=(mT-mouth)*Math.min(1,dt*12);U.mo.value=mouth;U.br.value=Math.sin(now*2.2)*.5+.5;
+ if(now>nflick){flick=1;nflick=now+rnd(3.5,9);if(Math.random()<.3)mT=.16,setTimeout(()=>{if(!food.length)mT=0},260)}flick=Math.max(0,flick-dt*2.2);U.fl.value+=(Math.sin(Math.min(1,flick)*Math.PI)+clamp(v*.45,0,.5)-U.fl.value)*Math.min(1,dt*9);mouth+=(mT-mouth)*Math.min(1,dt*12);U.mo.value=mouth;U.br.value=Math.sin(now*2.2)*.5+.5;
  for(const{e,m,s,o,ax}of eyes){e.matrix.copy(U.B.value[0]).multiply(m4.makeTranslation(o.x,o.y,o.z));e.matrixWorldNeedsUpdate=true;const a=ax.clone().applyMatrix3(new T.Matrix3().setFromMatrix4(U.B.value[0])).normalize(),w=o.clone().applyMatrix4(U.B.value[0]),d=eye.clone().sub(w).normalize(),g=a.angleTo(d),L=.50;if(g>L)d.copy(a).applyQuaternion(new T.Quaternion().slerp(q1.setFromUnitVectors(a,d),L/g));m.uniforms.g.value.lerp(d,Math.min(1,dt*8))}
  for(let i=bub.length;i--;){const b=bub[i],p=b.m.position;p.y+=dt*(.5+b.r*6);p.x+=Math.sin(now*4+b.a)*dt*.12;if(p.y>span(p.z)[1]+.2){S.remove(b.m);bub.splice(i,1)}}
  for(let i=food.length;i--;){const f=food[i],p=f.m.position;if(p.y>f.y)p.y-=dt*.28,p.x+=Math.sin(now*2+f.a)*dt*.06;f.m.rotation.x+=dt;if((f.l-=dt)<0){S.remove(f.m);food.splice(i,1)}}}
@@ -206,26 +194,26 @@ try{if(localStorage.getItem('axo_cam')==='1'&&navigator.permissions)navigator.pe
 addEventListener('pagehide',()=>st&&camOff());
 /* ---- run */
 const sea=$('sea'),play=()=>{const p=sea.play();p&&p.catch&&p.catch(()=>{})};
-function size(){R.setPixelRatio(dpr);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();U.px.value=512*2*Math.tan(Math.PI/12)/(innerHeight*dpr)/SC}addEventListener('resize',size);size();
+function size(){R.setPixelRatio(dpr);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}addEventListener('resize',size);size();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)play()});
 let n=0,t0=0,slow=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.06,(t-last)/1000||0);if(slow&&t-last<31)return;last=t;step(dt);if(cpu)bend();R.render(S,cam);n++;if(t-t0>1800){const f=n/(t-t0)*1000;window.axFps=f;if(t0&&!document.hidden){if(f<50&&!slow)slow=1;else if(slow&&f<22&&dpr>.6){dpr*=.82;size()}}n=0;t0=t}}
-const b=await(await fetch('axo.bin')).arrayBuffer(),dv=new DataView(b),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));let o=4+hl;const pad=k=>Math.ceil(k/4)*4;
-const pi=new Int16Array(b.slice(o,o+H.n*6));o+=pad(H.n*6);const ni=new Int8Array(b.slice(o,o+H.n*3));o+=pad(H.n*3);const ei=new Uint8Array(b.slice(o,o+H.n*4));o+=H.n*4;const ix=new Uint16Array(b.slice(o,o+H.f*6)),pf3=new Float32Array(pi.length);for(let i=0;i<pi.length;i++)pf3[i]=pi[i]*H.s;
-const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(pf3,3));bg.setAttribute('normal',new T.BufferAttribute(ni,3,true));bg.setAttribute('ex',new T.BufferAttribute(ei,4,true));bg.setIndex(new T.BufferAttribute(ix,1));add(bg,mat(['SKIN']));
+const b=await(await fetch('axo2.bin')).arrayBuffer(),dv=new DataView(b),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));let o=4+hl;const pad=k=>Math.ceil(k/4)*4;
+const pi=new Int16Array(b.slice(o,o+H.n*6));o+=pad(H.n*6);const ni=new Int8Array(b.slice(o,o+H.n*3));o+=pad(H.n*3);const ei=new Uint8Array(b.slice(o,o+H.n*4));o+=H.n*4;const uvA=new Uint16Array(b.slice(o,o+H.n*4));o+=H.n*4;const ix=new Uint16Array(b.slice(o,o+H.f*6)),pf3=new Float32Array(pi.length);for(let i=0;i<pi.length;i++)pf3[i]=pi[i]*H.s;
+const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(pf3,3));bg.setAttribute('normal',new T.BufferAttribute(ni,3,true));bg.setAttribute('ex',new T.BufferAttribute(ei,4,true));bg.setAttribute('auv',new T.BufferAttribute(uvA,2,true));bg.setIndex(new T.BufferAttribute(ix,1));add(bg,mat(['SKIN']));
 /* ---- drawing modes. Chips differ, so before he appears each part is drawn into a tiny hidden picture and checked. If any part
-   comes out empty or black the next, simpler mode is tried: 0 normal, 1 joints worked out here instead of on the chip, 2 simpler skin, 3 plain */
-const MODES=[[0,''],[1,''],[0,'LITE'],[1,'LITE'],[1,'P']];let md=-1,errs=[],cpu=false;
+   comes out empty or black the next, simpler mode is tried: 0 normal, 1 joints worked out here instead of on the chip, 2 and 3 the same two with simpler light, 4 plain colours */
+const MODES=[[0,''],[1,''],[0,'M'],[1,'M'],[1,'P']];let md=-1,errs=[],cpu=false;
 R.debug.onShaderError=(gl,pr,v,f)=>{for(const x of[v,f]){const l=(gl.getShaderInfoLog(x)||'').trim();if(l)errs.push(l.split('\n')[0])}const l=(gl.getProgramInfoLog(pr)||'').trim();if(l)errs.push(l.split('\n')[0])};
-function useMode(k){md=k;const[c,f]=MODES[k];cpu=!!c;for(const q of parts){const m=q.material,d=m.defines;delete d.CPU;delete d.LITE;if(c)d.CPU=1;if(f==='LITE')d.LITE=1;m.fragmentShader=(f==='P'?FP:FS)+(Q.get('fail')&&k<+Q.get('fail')?'\nbroken':'');m.needsUpdate=true;if(c&&!q.geometry.attributes.cp){const n=q.geometry.attributes.position.count;for(const a of['cp','cn','c1','c2']){const b=new T.BufferAttribute(new Float32Array(n*3),3);b.setUsage(T.DynamicDrawUsage);q.geometry.setAttribute(a,b)}}}if(cpu)bend()}
+function useMode(k){md=k;const[c,f]=MODES[k];cpu=!!c;for(const q of parts){const m=q.material,d=m.defines;delete d.CPU;if(c)d.CPU=1;m.fragmentShader=(f==='P'?FP:f==='M'?FM:FS)+(Q.get('fail')&&k<+Q.get('fail')?'\nbroken':'');m.needsUpdate=true;if(c&&!q.geometry.attributes.cp){const n=q.geometry.attributes.position.count;for(const a of['cp','cn','c1','c2']){const b=new T.BufferAttribute(new Float32Array(n*3),3);b.setUsage(T.DynamicDrawUsage);q.geometry.setAttribute(a,b)}}}if(cpu)bend()}
 /* the same bending as the vertex shader, done here */
 const ssj=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},mlj=x=>.022-.088*ssj(.36,.80,x);
 function bend(){const t=U.t.value,mo=U.mo.value,fl=U.fl.value,br=U.br.value;for(const q of parts){const g=q.geometry.attributes,D=q.material.defines,P=g.position.array,NA=g.normal.array,ns=NA instanceof Int8Array?1/127:1,EA=g.ex.array,es=EA instanceof Uint8Array?1/255:1,cp=g.cp.array,cn=g.cn.array,c1=g.c1.array,c2=g.c2.array,n=g.position.count;
- for(let v=0;v<n;v++){const a=v*3,e=v*4;let x=P[a],y=P[a+1],z=P[a+2],nx=NA[a]*ns,ny=NA[a+1]*ns,nz=NA[a+2]*ns;const e0=EA[e]*es,e1=EA[e+1]*es,e2=EA[e+2]*es;
-  if(D.SKIN){if(e1>0){const o=(NB+Math.round(e2*255/60))*16,A=x,B=y,C=z,i=nx,j=ny,k=nz,w=1-e1;x=A*w+e1*(JA[o]*A+JA[o+4]*B+JA[o+8]*C+JA[o+12]);y=B*w+e1*(JA[o+1]*A+JA[o+5]*B+JA[o+9]*C+JA[o+13]);z=C*w+e1*(JA[o+2]*A+JA[o+6]*B+JA[o+10]*C+JA[o+14]);nx=i*w+e1*(JA[o]*i+JA[o+4]*j+JA[o+8]*k);ny=j*w+e1*(JA[o+1]*i+JA[o+5]*j+JA[o+9]*k);nz=k*w+e1*(JA[o+2]*i+JA[o+6]*j+JA[o+10]*k)}
+ for(let v=0;v<n;v++){const a=v*3,e=v*4;let x=P[a],y=P[a+1],z=P[a+2],nx=NA[a]*ns,ny=NA[a+1]*ns,nz=NA[a+2]*ns;let p0=1,p1=0,p2=0,q0=0,q1=1,q2=0;const e0=EA[e]*es,e1=EA[e+1]*es,e2=EA[e+2]*es;
+  if(D.SKIN){if(e1>0){const o=(NB+Math.round(e2*255/60))*16,A=x,B=y,C=z,i=nx,j=ny,k=nz,w=1-e1;x=A*w+e1*(JA[o]*A+JA[o+4]*B+JA[o+8]*C+JA[o+12]);y=B*w+e1*(JA[o+1]*A+JA[o+5]*B+JA[o+9]*C+JA[o+13]);z=C*w+e1*(JA[o+2]*A+JA[o+6]*B+JA[o+10]*C+JA[o+14]);nx=i*w+e1*(JA[o]*i+JA[o+4]*j+JA[o+8]*k);ny=j*w+e1*(JA[o+1]*i+JA[o+5]*j+JA[o+9]*k);nz=k*w+e1*(JA[o+2]*i+JA[o+6]*j+JA[o+10]*k);p0=w+e1*JA[o];p1=e1*JA[o+1];p2=e1*JA[o+2];q0=e1*JA[o+4];q1=w+e1*JA[o+5];q2=e1*JA[o+6]}
    if(x>.34&&mo>.01){const m=mlj(x);y-=mo*ssj(.34,.5,x)*ssj(m+.008,m-.01,y)*(1-e1)*(x-.28)*.42}if(y<.05&&x>-.7&&x<.9){const d=(x-.12)/.28,h=Math.exp(-d*d)*ssj(.05,-.25,y)*(1-e1)*br*.035;x+=nx*h;y+=ny*h;z+=nz*h}}
   else if(D.GILL){const w=e1*e1,sd=Math.sign(z);x+=(-.10*fl+.035*Math.sin(t*1.7+e2*9))*w;y+=(.03*Math.sin(t*1.3+e2*7+1)-.05*fl)*w;z+=(sd*.03*Math.sin(t*1.1+e2*5)-sd*.10*fl)*w;if(D.HAIR){const h=e0*e0;x+=h*(.03*Math.sin(t*2.3+e2*40+e1*6)-.05*fl);y+=h*.025*Math.sin(t*1.9+e2*31+e1*9);z+=h*.02*Math.sin(t*2.1+e2*17)}}
   const u=clamp((X0-x)/SEG,0,NB-.999),i=Math.min(Math.floor(u),NB-2);let f=u-i;f=Math.min(1,f*f*(3-2*f)*.35+f*.65);const o=i*16,k=1-f,x0=x-(X0-SEG*i),x1=x0+SEG;
-  for(let c=0;c<3;c++){const A=JA[o+c],B=JA[o+4+c],C=JA[o+8+c],E=JA[o+16+c],F=JA[o+20+c],G=JA[o+24+c];cp[a+c]=k*(A*x0+B*y+C*z+JA[o+12+c])+f*(E*x1+F*y+G*z+JA[o+28+c]);c1[a+c]=k*A+f*E;c2[a+c]=k*B+f*F;cn[a+c]=c1[a+c]*nx+c2[a+c]*ny+(k*C+f*G)*nz}}
+  for(let c=0;c<3;c++){const A=JA[o+c],B=JA[o+4+c],C=JA[o+8+c],E=JA[o+16+c],F=JA[o+20+c],G=JA[o+24+c];cp[a+c]=k*(A*x0+B*y+C*z+JA[o+12+c])+f*(E*x1+F*y+G*z+JA[o+28+c]);const g0=k*A+f*E,g1=k*B+f*F,g2=k*C+f*G;c1[a+c]=g0*p0+g1*p1+g2*p2;c2[a+c]=g0*q0+g1*q1+g2*q2;cn[a+c]=g0*nx+g1*ny+g2*nz}}
  g.cp.needsUpdate=g.cn.needsUpdate=g.c1.needsUpdate=g.c2.needsUpdate=true}}
 function check(){const N=128,rt=new T.WebGLRenderTarget(N,N),px=new Uint8Array(N*N*4),c=new T.PerspectiveCamera(30,1,.1,40);c.position.set(P.x-h.x*1.1,P.y+.3,P.z+5.5);c.lookAt(P.x-h.x*1.1,P.y,P.z);c.updateMatrixWorld();const vis=S.children.map(q=>q.visible);window.axSeen=[];let ok=true;
  for(const q of parts){S.children.forEach(z=>z.visible=z===q);R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(S,c);R.readRenderTargetPixels(rt,0,0,N,N,px);let n=0;for(let i=0;i<px.length;i+=4)if(px[i+3]>20&&px[i]+px[i+1]+px[i+2]>24)n++;axSeen.push(n);if(n<20||n>N*N*.8)ok=false}

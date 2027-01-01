@@ -1921,7 +1921,7 @@ function nhlHTML(){if(!HKG)return`<div class="slide"><div class="wc">${HKSTAT||"
   if(x.k==="s"||x.x&&x.k==="g"){HSk=kyx(x.x);HSt=Date.now();if(DG)DGk=HSk;paintSt();return}if(x.k==="q")return;
   window.closeClock();window.arSync&&window.arSync();if(x.k==="g"){(x.lg==="NFL"?setTeam:x.lg==="NBA"?setBTeam:setHTeam)("CHI");return}if(x.go==="ufc"||x.k==="r"){evId=x.ev||x.id;LS.s("fn_ev",evId);go("ufc")}else go(x.go)}
  /* Tank clock styles (glowing fish, axolotl): the frame only exists while it's on screen */
- const FKS={ft:["fish/index.html?clock=1","Fish tank"],ax:["fish/axolotl.html?v=2","Axolotl tank"]};
+ const FKS={ft:["fish/index.html?clock=1","Fish tank"],ax:["fish/axolotl.html?v=3","Axolotl tank"]};
  let FK=null,FKm="";function fkSync(){const k=!DK&&el.classList.contains("show")&&FKS[P.m]?P.m:"";el.classList.toggle("ft",!!k);el.classList.toggle("axc",k==="ax");if(FK&&FKm!==k){FK.remove();FK=null}FKm=k;if(k&&!FK){FK=document.createElement("iframe");FK.id="ncfk";FK.title=FKS[k][1];FK.tabIndex=-1;FK.allow="camera";FK.src=FKS[k][0];FK.onload=()=>{try{FK.contentDocument.addEventListener("click",()=>el.click())}catch(e){}};el.insertBefore(FK,W)}}
  function paintSt(){const on=P.m==="st";if(el.classList.contains("st")!==on){el.classList.toggle("st",on);if(on&&cv){size();build()}}if(!on||!el.classList.contains("show"))return;
   const W=innerWidth,H=innerHeight,stg=$("#dkS");SH=Math.round(Math.max(1080,Math.min(1240,1920*H/W)));XT=SH-1052;const sc=Math.min(W/1920,H/SH);stg.style.setProperty("--sh",SH+"px");stg.style.transform="translate(-50%,-50%) scale("+sc+")";td();
