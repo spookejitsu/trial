@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Octopus tank</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#04202f;-webkit-user-select:none;user-select:none}
+#sea{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#04202f url(water.jpg) 50% 100%/cover;pointer-events:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bar{position:fixed;left:28px;bottom:27vh;display:flex;flex-direction:column;align-items:flex-start;gap:10px;transition:opacity .5s}#bar.off{opacity:0;pointer-events:none}
+#bar button{font:700 17px Roboto,system-ui,sans-serif;min-height:50px;min-width:166px;padding:0 22px;border-radius:25px;border:1.5px solid #ffffff55;background:#06222fd9;color:#eafcff;cursor:pointer}#bar button.on{border-color:#ffc24a;background:#5a4210e0}
+#msg{position:fixed;left:0;right:0;top:31vh;text-align:center;color:#eafcff;font:600 17px Roboto,system-ui,sans-serif;text-shadow:0 1px 6px #001a28;padding:0 10vw;pointer-events:none}
+</style></head><body>
+<video id="sea" poster="water.jpg" muted loop autoplay playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1" src="water.mp4"></video>
+<canvas id="c" role="img" aria-label="An octopus that changes color, swimming in a tank"></canvas>
+<div id="msg" role="status"></div>
+<div id="bar" class="off"><button id="feed">Feed</button><button id="call">Call him over</button><button id="see">Let him see you</button></div>
+<script type="module">
+import * as T from '../octagon/three.js';
+const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+/* The wall tablet has a Mali-450: old WebGL 1 only, no textures in vertex shaders and only "mediump" in fragment shaders.
+   So: never write a precision in a fragment shader, no texelFetch/textureLod/derivatives, and work texture positions out in the vertex shader. */
+const OPT={antialias:true,alpha:true,powerPreference:'high-performance'};if(Q.has('gl1'))OPT.context=$('c').getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:false,premultipliedAlpha:true});
+const R=new T.WebGLRenderer({...OPT,canvas:$('c'),antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0,0);R.outputColorSpace=T.LinearSRGBColorSpace;let dpr=Math.min(devicePixelRatio||1,1);
+const S=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40);cam.position.set(0,0,9);
+const SC=.58,NA=8,NK=10,AL=2.45,SEG=AL*SC/(NK-1),FY=-1.72,GZ=5.72; // size, arms, points per arm, arm length, spacing, floor, glass
+/* ---- pictures painted ahead of time: body skin (pattern, pale tips, shade) and bumps, the same as a repeating sheet for the arms, and the light pattern */
+const pic=(f,rep)=>new Promise((ok,no)=>{new T.TextureLoader().load(f,t=>{if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=2;ok(t)},undefined,no)});
+const[skin,bump,tile,tbump,caus,noise]=await Promise.all([pic('octo_skin.jpg'),pic('octo_bump.jpg'),pic('octo_tile.jpg',1),pic('octo_tbump.jpg',1),pic('axo_light.jpg',1),pic('axo_noise.jpg',1)]);
+let sd=7;const rd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+/* ---- colours he can turn: dark lines, main colour, pale tips */
+const PAL={rust:[[.085,.012,.008],[.46,.085,.030],[.80,.42,.24]],sand:[[.085,.060,.034],[.30,.22,.125],[.66,.57,.40]],violet:[[.022,.012,.095],[.17,.065,.40],[.52,.44,.88]],teal:[[.004,.040,.050],[.030,.22,.21],[.36,.70,.56]],gold:[[.10,.030,.004],[.56,.26,.035],[.88,.72,.36]],rose:[[.095,.008,.030],[.52,.085,.17],[.90,.52,.52]],pale:[[.26,.20,.18],[.58,.50,.46],[.84,.80,.75]]};
+const col3=n=>PAL[n].map(c=>V3(...c));
+const U={C:{value:Array.from({length:NA*NK},()=>V3())},D:{value:Array.from({length:NA*NK},()=>V3(0,-1,0))},HB:{value:new T.Matrix4()},MB:{value:new T.Matrix4()},t:{value:0},br:{value:0},co:{value:new T.Vector4()},wc:{value:V3()},wr:{value:99},
+ sk:{value:skin},bm:{value:bump},ti:{value:tile},tb:{value:tbump},ca:{value:caus},pa:{value:col3('rust')},pb:{value:col3('rust')}};
+const SS='float ss(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*(3.-2.*x);}float sq(float x){return x*x;}';
+const VS=`precision highp float;uniform vec3 C[${NA*NK}],D[${NA*NK}];uniform mat4 HB,MB;uniform vec4 co;uniform vec3 wc;uniform float t,br,wr;${SS}
+attribute vec4 ex;attribute vec2 auv;
+#ifdef CPU
+attribute vec3 cp,cn,c1,c2;
+#endif
+varying vec3 wp,wn,mx,my;varying vec4 vx;varying vec2 u1,u3,u4;
+vec3 cr(vec3 a,vec3 b,vec3 c,vec3 d,float f){return .5*(2.*b+(c-a)*f+(2.*a-5.*b+4.*c-d)*f*f+(3.*b-a-3.*c+d)*f*f*f);}
+vec3 cd(vec3 a,vec3 b,vec3 c,vec3 d,float f){return .5*((c-a)+2.*(2.*a-5.*b+4.*c-d)*f+3.*(3.*b-a-3.*c+d)*f*f);}
+void arm(float n,float s,out vec3 p,out vec3 tt,out vec3 uu){float k=clamp(s,0.,1.)*${NK-1}.,i=min(floor(k),${NK-2}.),f=k-i,o=n*${NK}.;vec3 a=C[int(o+max(i-1.,0.)+.5)],b=C[int(o+i+.5)],c=C[int(o+i+1.5)],d=C[int(o+min(i+2.,${NK-1}.)+.5)];p=cr(a,b,c,d,f);tt=normalize(cd(a,b,c,d,f));vec3 u=mix(D[int(o+i+.5)],D[int(o+i+1.5)],f);uu=normalize(u-tt*dot(u,tt)+vec3(0.,1e-4,0.));}
+void main(){u1=auv;vx=vec4(1.,0.,0.,0.);
+#ifdef CPU
+ wp=cp;wn=cn;mx=c1;my=c2;
+#else
+#ifdef BODY
+ float w=ss(.12,.80,position.y);vec3 p=position,n=normal;p.xz=(p.xz-vec2(0.,-.24*w))*(1.+br*w)+vec2(0.,-.24*w);p.y+=br*.25*w;
+ wp=mix((HB*vec4(p,1.)).xyz,(MB*vec4(p,1.)).xyz,w);mx=mix(HB[0].xyz,MB[0].xyz,w);my=mix(HB[1].xyz,MB[1].xyz,w);wn=mix((HB*vec4(n,0.)).xyz,(MB*vec4(n,0.)).xyz,w);
+#endif
+#ifdef ARM
+ vec3 p,tt,uu;arm(ex.x,ex.y,p,tt,uu);vec3 bb=cross(tt,uu);wp=p+(tt*position.x+bb*position.y+uu*position.z)*${SC};wn=tt*normal.x+bb*normal.y+uu*normal.z;mx=tt;my=uu;
+#endif
+#ifdef WEB
+ vec3 p,tt,uu,q,t2,u2;arm(ex.x,ex.y,p,tt,uu);arm(mod(ex.x+1.,8.),ex.y,q,t2,u2);float v=ex.z,b=4.*v*(1.-v);vec3 ctr=(HB*vec4(0.,-.62,0.,1.)).xyz;wp=mix(mix(p,q,v),ctr,b*.30*(1.-ex.y));wn=cross(mix(tt,t2,v),q-p);mx=mix(tt,t2,v);my=uu;
+#endif
+#endif
+#ifdef BODY
+ vx.x=ex.x;
+#endif
+#ifdef ARM
+ vx.x=mix(.45,1.,ss(0.,.16,ex.y));vx.y=ex.z;vx.w=ex.w;
+#endif
+#ifdef WEB
+ vx.x=.72;vx.y=.25;
+#endif
+ float ds=length(wp-wc);vx.z=1.-ss(wr-.55,wr,ds);
+ u3=wp.xz*.34+wp.y*.12+co.xy;u4=wp.xz*.27+wp.y*.10+co.zw;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
+const CO=`vec3 paint(vec3 s,float q){vec3 d=mix(pa[0],pb[0],q),m=mix(pa[1],pb[1],q),l=mix(pa[2],pb[2],q);vec3 c=mix(d,m,s.r*1.15);c=mix(c,l,s.g*.62);return c+l*q*(1.-q)*.9;}`;
+const FS=`uniform sampler2D sk,ca,bm,ti,tb;uniform vec3 pa[3],pb[3];varying vec3 wp,wn,mx,my;varying vec4 vx;varying vec2 u1,u3,u4;
+${SS}
+${CO}
+vec3 env(vec3 r){float u=r.y*.5+.5;vec3 c=mix(vec3(.015,.05,.07),vec3(.10,.30,.36),ss(.2,.75,u));c+=vec3(.75,.95,1.)*ss(.80,.97,u)*(.7+.5*sin(r.x*9.)*sin(r.z*8.));return c;}
+void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.,ao=vx.x,thin=.10,wet=1.,gw=.5;vec3 alb;
+#ifdef BODY
+ vec3 s=texture2D(sk,u1).rgb;alb=paint(s,vx.z)*(.45+.65*s.b);vec3 nt=texture2D(bm,u1).rgb*2.-1.,X=normalize(mx),Y=normalize(my);vec3 Nb=normalize(X*nt.x+Y*nt.y+cross(X,Y)*nt.z);N=normalize(mix(N,Nb,.35+.65*ss(.05,.55,dot(N,V))));gw=s.b;
+#endif
+#ifdef ARM
+ vec3 s=texture2D(ti,u1).rgb;alb=paint(s,vx.z)*(.45+.65*s.b);vec3 pl=mix(pa[2],pb[2],vx.z);alb=mix(alb,mix(pl*vec3(.80,.56,.52),mix(pa[1],pb[1],vx.z),.22)*(.35+.65*s.b),vx.y*.68);thin=.10+.25*vx.w;gw=s.b;
+ vec3 nt=texture2D(tb,u1).rgb*2.-1.,X=normalize(mx);N=normalize(N*nt.z+(X*nt.x+cross(N,X)*nt.y)*.55*(1.-vx.y));
+#endif
+#ifdef WEB
+ if(dot(N,V)<0.)N=-N;vec3 s=texture2D(ti,u1).rgb;alb=paint(s,vx.z)*(.45+.65*s.b);thin=.45;
+#endif
+ // light from the surface, soft light from the room in front of the glass
+ vec3 L=normalize(vec3(.28,1.,.38)),F=normalize(vec3(-.15,.10,1.));
+ float nl=dot(N,L),wr=clamp((nl+.45)/1.45,0.,1.),c1=texture2D(ca,u3).r,c2=texture2D(ca,u4).g,cs=c1*c2*2.6+(c1+c2)*.22;
+ vec3 key=vec3(1.45,2.0,1.95)*(.80+1.7*cs*ss(0.,.5,nl));
+ vec3 sss=vec3(.70,.26,.20)*(ss(-.35,.15,nl)-ss(.05,.55,nl))*.55;
+ vec3 amb=mix(vec3(.10,.20,.21),vec3(.34,.68,.74),N.y*.5+.5)*1.15;
+ float fr=clamp(dot(N,F),0.,1.);
+ vec3 col=alb*(key*pow(wr,1.35)*mix(1.,ao,.55)+amb*ao+vec3(.62,.82,.86)*fr*ao)+alb*sss*ao;
+ col+=alb*thin*vec3(1.2,1.1,1.3)*(.35+.65*clamp(-nl+.3,0.,1.))*.8;
+ float gl=.35+1.1*gw;float nv=clamp(dot(N,V),0.,1.),fre=.028+.60*pow(1.-nv,4.5);vec3 H=normalize(L+V),H2=normalize(F+vec3(.3,.9,0.)+V);float nh=max(dot(N,H),0.),nh2=max(dot(N,H2),0.);
+ col+=env(reflect(-V,N))*fre*wet*mix(.35,1.,ao)+vec3(1.,1.1,1.1)*(pow(nh,70.)*.42*gl+pow(nh,14.)*.055)*wet*ao*step(0.,nl)+vec3(.8,.95,1.)*pow(nh2,48.)*.13*wet*ao*gl;
+ float ds=max(0.,length(cameraPosition-wp)-4.);col=mix(col,vec3(.022,.115,.145),1.-exp(-ds*.085));
+ col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),al);}`;
+/* backup with simpler light, and a last resort with no pictures at all */
+const FM=`uniform sampler2D sk,ti;uniform vec3 pa[3],pb[3];varying vec3 wp,wn;varying vec4 vx;varying vec2 u1;
+${CO}
+void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);if(dot(N,V)<0.)N=-N;
+#ifdef BODY
+ vec3 s=texture2D(sk,u1).rgb;
+#else
+ vec3 s=texture2D(ti,u1).rgb;
+#endif
+ vec3 c=paint(s,vx.z)*(.5+.6*s.b);c=mix(c,mix(pa[2],pb[2],vx.z)*.8,vx.y*.8);float d=.55+.45*max(dot(N,V),0.)+.4*N.y;vec3 H=normalize(vec3(.28,1.,.38)+V);float h=max(dot(N,H),0.);h*=h;h*=h;h*=h;gl_FragColor=vec4(sqrt(c*d*vx.x*vec3(.95,1.1,1.1))+h*h*.15,1.);}`;
+const FP=`uniform vec3 pa[3],pb[3];varying vec3 wp,wn;varying vec4 vx;void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);vec3 c=mix(mix(pa[1],pb[1],vx.z),mix(pa[2],pb[2],vx.z),vx.y);gl_FragColor=vec4(sqrt(c*(.5+.5*abs(dot(N,V))+.3*N.y)),1.);}`;
+const parts=[];const mat=(d,o)=>new T.ShaderMaterial(Object.assign({uniforms:U,vertexShader:VS,fragmentShader:FS,defines:Object.fromEntries(d.map(k=>[k,1]))},o||{}));
+const add=(g,m,o)=>{const q=new T.Mesh(g,m);q.frustumCulled=false;q.renderOrder=o||0;S.add(q);parts.push(q);return q};
+const geo=(P,N,E,W,I)=>{const g=new T.BufferGeometry();for(const[k,a,n]of[['position',P,3],['normal',N,3],['ex',E,4],['auv',W,2]])g.setAttribute(k,new T.Float32BufferAttribute(a,n));g.setIndex(I);return g};
+/* ---- arms: a tapering tube each, with two rows of little cups. Points are stored as (along, across, toward the sucker side) */
+const rad=s=>.150*Math.pow(1-s,.92)+.010;
+{const P=[],N=[],E=[],W=[],I=[],NR=34,NS=9;for(let a=0;a<NA;a++){const v0=a*.37;for(let i=0;i<=NR;i++){const s=i/NR,r=rad(s);for(let j=0;j<=NS;j++){const q=j/NS*6.2832,c=Math.cos(q),z=Math.sin(q);P.push(0,z*r,c*r*.84);const n=V3(.055,z,c/.84).normalize();N.push(n.x,n.y,n.z);const u=clamp((c-.25)/.55,0,1);E.push(a,s,u*u*(3-2*u),s);W.push(s*1.55+v0,.5*j/NS+v0*.7)}}}
+ for(let a=0;a<NA;a++)for(let i=0;i<NR;i++)for(let j=0;j<NS;j++){const o=(a*(NR+1)+i)*(NS+1)+j,b=o+NS+1;I.push(o,b,o+1,o+1,b,b+1)}
+ const pr=[[.62,-.10,.9,.2],[1,.34,.95,.3],[.80,.52,0,1],[.30,.20,-.6,.7]],K=8;for(let a=0;a<NA;a++)for(let row=-1;row<2;row+=2)for(let i=0;i<16;i++){const s=.11+.84*Math.pow((i+(row>0?.5:0))/16,.92),r=rad(s),q=r*.40+.004,by=row*r*.46,uz=r*.84*.80,ta=.34*row,st=P.length/3;for(const[pR,pH,nr,nh]of pr)for(let j=0;j<K;j++){const w=j/K*6.2832,x=Math.cos(w),y=Math.sin(w),yy=y*pR*q,zz=pH*q;P.push(x*pR*q,by+yy*.94+zz*ta,uz+zz*.94-yy*ta);const n=V3(x*nr,y*nr+nh*ta,nh-y*nr*ta).normalize();N.push(n.x,n.y,n.z);E.push(a,s,1,s);W.push(.1+x*.01,.1+y*.01)}for(let k=0;k<3;k++)for(let j=0;j<K;j++){const o=st+k*K+j,p=st+k*K+(j+1)%K;I.push(o,p,o+K,p,p+K,o+K)}}
+ add(geo(P,N,E,W,I),mat(['ARM'],{side:T.DoubleSide}))}
+/* ---- the web of skin between the arms */
+{const P=[],N=[],E=[],W=[],I=[],A=7,B=7;for(let a=0;a<NA;a++)for(let j=0;j<=B;j++){const v=j/B,sm=.40-.17*4*v*(1-v);for(let i=0;i<=A;i++){P.push(0,0,0);N.push(0,0,1);E.push(a,sm*i/A,v,0);W.push(sm*i/A*1.55+a*.37,a*.6+v*.25)}}for(let a=0;a<NA;a++)for(let j=0;j<B;j++)for(let i=0;i<A;i++){const o=(a*(B+1)+j)*(A+1)+i,b=o+A+1;I.push(o,b,o+1,o+1,b,b+1)}add(geo(P,N,E,W,I),mat(['WEB'],{side:T.DoubleSide}))}
+/* ---- eyes: gold, with the sideways pupil, kept level, and lids that blink */
+const eyes=[-1,1].map(s=>{const m=new T.ShaderMaterial({uniforms:{g:{value:V3(0,0,1)},up:{value:V3(0,1,0)},hu:{value:V3(0,1,0)},li:{value:0},sz:{value:.5},pc:{value:V3(.4,.1,.05)}},vertexShader:'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`uniform vec3 g,up,hu,pc;uniform float li,sz;varying vec3 n,w;${SS}void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w),G=normalize(g),X=normalize(cross(up,G)),Y=cross(G,X);float x=dot(N,X),y=dot(N,Y),f=dot(N,G),r=sqrt(max(0.,1.-f*f));
+ float st=.5+.5*sin(atan(y,x)*38.);vec3 c=mix(vec3(.74,.50,.13),vec3(.30,.13,.03),ss(.35,.85,r))*(.62+.38*st);c=mix(c,vec3(.05,.02,.012),ss(.80,.92,r));if(f<0.)c=vec3(.03,.012,.01);
+ float yy=abs(y+.10*x*x*2.)-sz*.16,p=ss(.05,-.02,yy)*ss(.66,.56,abs(x));c=mix(c,vec3(.004,.003,.006),p*step(0.,f));
+ c*=.45+.6*clamp(N.y*.5+.65,0.,1.);vec3 R=reflect(-V,N);float fr=.05+.45*pow(1.-max(dot(N,V),0.),4.);c+=fr*mix(vec3(.02,.08,.1),vec3(.35,.6,.65),ss(-.1,.9,R.y));c+=vec3(1.)*ss(.95,.985,dot(R,normalize(vec3(.35,.72,.62))))*1.3;
+ float h=dot(N,hu),ld=max(ss(.72-li*1.3,.76-li*1.3,h),ss(-.66+li*.5,-.72+li*.5,h));c=mix(c,pc*(.35+.5*max(dot(N,V),0.)),ld);
+ float d=max(0.,length(cameraPosition-w)-4.);c=mix(c,vec3(.022,.115,.145),1.-exp(-d*.085));gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`});const e=new T.Mesh(new T.SphereGeometry(.099,28,20),m);e.matrixAutoUpdate=false;e.frustumCulled=false;S.add(e);return{e,m,o:V3(.316*s,.142,.258),ax:V3(.50*s,.03,.85).normalize()}});
+/* ---- bubbles and food */
+const bub=[],food=[],bM=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:SS+'varying vec3 n,w;void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);float f=pow(1.-max(dot(N,V),0.),2.5),h=ss(.93,.97,dot(reflect(-V,N),normalize(vec3(.3,.8,.5))));gl_FragColor=vec4(vec3(.75,.95,1.),f*.75+h*.9+.04);}'}),bG=new T.SphereGeometry(1,16,12),fM=new T.MeshBasicMaterial({color:0x6b3a1c});
+const bubble=(p,r)=>{if(bub.length>24)return;const m=new T.Mesh(bG,bM);m.position.copy(p);m.scale.setScalar(r);m.renderOrder=3;S.add(m);bub.push({m,r,a:rnd(0,6)})};
+/* ---- ink: a few soft dark clouds that spread and fade */
+const ink=Array.from({length:9},(_,i)=>{const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{a:{value:0},o:{value:new T.Vector2(rd(),rd())},z:{value:noise}},vertexShader:'varying vec2 u,q;uniform vec2 o;void main(){u=uv*2.-1.;q=uv*.55+o;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float a;uniform sampler2D z;varying vec2 u,q;void main(){float r=clamp(1.-dot(u,u),0.,1.),n=texture2D(z,q).r;gl_FragColor=vec4(.012,.010,.030,clamp(r*(n*2.2-.25)*a,0.,1.)*r*.62);}'});const e=new T.Mesh(new T.PlaneGeometry(2,2),m);e.visible=false;e.renderOrder=4;S.add(e);return{e,m,l:0,v:V3()}});
+/* ---- how he moves. P is the middle of his head, Qb which way he is held, A the points along each arm */
+const P=V3(-1,-.4,0),Qb=new T.Quaternion(),A=U.C.value,Ud=U.D.value,eye=V3(0,0,9),dir=V3(1,0,0);let v=.2,ph=0,mode='swim',G=V3(1.2,-.2,1),until=0,now=0,finger=null,seen=null,last=0,visit=5,wJ=1,wS=0,wG=0,snap=true,blink=0,nbl=2,pal='rust',wsp=0,npal=18,sq=.5,tilt=0,tiltT=0,lean=V3(0,1,0),taps=[],flee=0,grab=null,bre=0;
+const ZG=4.75,span=z=>{const H=(9-z)*Math.tan(Math.PI/12);return[H*cam.aspect,H]},at=(sx,sy,z)=>{const[w,H]=span(z);return V3((sx*2-1)*w,(1-sy*2)*H,z)};
+const go=(m,g,s)=>{mode=m;G.copy(g);until=now+s};
+const toGlass=(sx=.5,s=rnd(14,24))=>{go('glass',at(clamp(sx,.24,.76),.67,ZG),s);if(pal==='sand'||pal==='pale')recol('rust',null,1.6)};
+/* a new colour spreads out from a point, like a ripple through his skin */
+function recol(n,from,sp){if(n===pal)return;const q=U.wr.value>6?U.pb.value:U.pa.value.map((c,i)=>c.clone().lerp(U.pb.value[i],clamp(U.wr.value/3,0,1)));U.pa.value=q.map(c=>c.clone());U.pb.value=col3(n);pal=n;U.wc.value.copy(from||P);U.wr.value=0;wsp=sp||3.2}
+function roam(){const q=Math.random();if(q<.42){const[w]=span(.8);go('rest',V3(rnd(-.55,.55)*w,FY+.44,rnd(.3,1.4)),rnd(12,22))}else{const z=rnd(-1.2,2.4),[w,H]=span(z);go('swim',V3((P.x>0?-1:1)*rnd(.25,.68)*w,rnd(-.45,.25)*H,z),14)}}
+function squirt(){for(const k of ink){k.l=1;k.e.visible=true;k.e.position.copy(P).add(V3(rnd(-.2,.2),rnd(-.25,.1),rnd(-.1,.25)));k.v.set(rnd(-.35,.35),rnd(-.16,.22),rnd(-.05,.2));k.s=rnd(.16,.28);k.r=rnd(.35,.6);k.e.rotation.z=rnd(0,6)}flee=now+5;recol('pale',P,7);const z=-1,[w,H]=span(z);go('swim',V3((P.x>0?-1:1)*rnd(.45,.7)*w,rnd(0,.3)*H,z),6);v=2.2;finger=null;visit=now+9;setTimeout(()=>recol('rust',null,1.2),3800)}
+const q1=new T.Quaternion(),q2=new T.Quaternion(),UP=V3(0,1,0),m4=new T.Matrix4(),X=V3(),Y=V3(),Z=V3(),a1=V3(),a2=V3(),a3=V3(),gp=V3(),gu=V3(),sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const az=Array.from({length:NA},(_,i)=>(i+.5)/NA*Math.PI*2),sg=i=>i<4?1:-1;
+// where each arm wants to be on the glass: direction in the picture, how much it curls, whether it touches the glass
+const GA=[[-.72,2.4,1],[-.10,-2.6,1],[.52,2.5,1],[-1.35,3.0,0]],GL=i=>{const j=i<4?i:7-i,g=GA[j];return i<4?g:[Math.PI-g[0],-g[1],g[2]]};
+const PJ=Array.from({length:NK},()=>V3()),PS=Array.from({length:NK},()=>V3()),PG=Array.from({length:NK},()=>V3()),UJ=PJ.map(()=>V3()),US=PJ.map(()=>V3()),UG=PJ.map(()=>V3());
+function reach(b,F,i,O,Ou,us){const d=Math.min(b.distanceTo(F),AL*SC*.97),L=clamp(d*1.22,AL*SC*.5,AL*SC),bow=Math.sqrt(Math.max(0,L*L-d*d))*.40;a1.copy(F).sub(b).normalize();a2.set(0,-1,.25).addScaledVector(X,sg(i)*.7);a2.addScaledVector(a1,-a2.dot(a1)).normalize();for(let k=0;k<NK;k++){const s=k/(NK-1);O[k].copy(b).addScaledVector(a1,d*s).addScaledVector(a2,bow*Math.sin(Math.PI*Math.min(1,s*1.02))*(1-.35*s));Ou[k].copy(us)}}
+function arms(dt){X.set(1,0,0).applyQuaternion(Qb);Y.set(0,1,0).applyQuaternion(Qb);Z.set(0,0,1).applyQuaternion(Qb);
+ const pu=Math.sin(ph),op=.16+.55*Math.pow(clamp(.5-.5*pu,0,1),1.5)*clamp(.35+v,0,1);
+ for(let i=0;i<NA;i++){const c=Math.cos(az[i]),s0=Math.sin(az[i]),b=i*NK;a3.copy(Z).multiplyScalar(c).addScaledVector(X,s0);const base=V3().copy(P).addScaledVector(Y,-.36*SC).addScaledVector(a3,.165*SC),out=a3.clone();
+  if(wJ>.01){gp.copy(base);for(let k=0;k<NK;k++){const s=k/(NK-1);PJ[k].copy(gp);const an=op*(1.5-1.7*s)+.05*Math.sin(now*2.2+i*1.3-s*5),l=.16*Math.sin(now*1.7+i*2.1-s*5)*s;gp.addScaledVector(Y,-Math.cos(an)*SEG).addScaledVector(out,Math.sin(an)*SEG).addScaledVector(X,l*c*SEG).addScaledVector(Z,-l*s0*SEG);UJ[k].copy(out).multiplyScalar(-1)}}
+  if(wS>.01){const hd=Math.atan2(out.z,out.x),cu=(i%2?1:-1)*(2.1+.9*Math.sin(i*2.7+1)),fl=Math.max(0,base.y-FY-.05);gp.copy(base);for(let k=0;k<NK;k++){const s=k/(NK-1);PS[k].copy(gp);const q=hd+.22*Math.sin(now*.5+i*1.9)*s+1.35*cu*s*s*(1+.22*Math.sin(now*.7+i))+.10*Math.sin(now*1.1+i*2.2-s*6)*s,dn=s<.34?-Math.min(.86,fl/SEG*.44+.25)*(1-s*1.5):0,hh=Math.sqrt(1-dn*dn);gp.x+=Math.cos(q)*hh*SEG;gp.z+=Math.sin(q)*hh*SEG;gp.y+=dn*SEG;gp.y=Math.max(gp.y,FY+.10*(1-s)+.02);if(s>.8)gp.y+=.05*Math.max(0,Math.sin(now*.6+i*2.4))*(s-.8)*5;US[k].set(0,-1,0).addScaledVector(out,-.35*(1-s))}}
+  if(wG>.01){let[h0,cu,tg]=GL(i);h0+=.16*Math.sin(now*.55+i*1.7);cu*=.85+.30*Math.sin(now*.43+i*2.3);gp.copy(base);for(let k=0;k<NK;k++){const s=k/(NK-1);PG[k].copy(gp);const q=h0+cu*s*s*s*2.1+.12*Math.sin(now*.9+i-s*5)*s;gp.x+=Math.cos(q)*SEG*.98;gp.y+=Math.sin(q)*SEG*.98;const zt=tg?GZ-.05-.06*(1-s):P.z-.25-.25*s;gp.z+=(zt-gp.z)*(tg?.42:.3);UG[k].set(-Math.sin(q)*(tg?.18:.9)*Math.sign(cu||1)*-1,Math.cos(q)*(tg?.18:.9)*Math.sign(cu||1)*-1,tg?1:.25)}}
+  let tgt=null,us=V3(0,0,1);if(grab&&(i===0||i===7))tgt=grab.clone().addScaledVector(X,sg(i)*.05);else if(finger&&wG>.5&&i===(finger.x>.5+P.x/span(ZG)[0]*.5?0:7))tgt=at(finger.x,finger.y,GZ-.04);
+  if(tgt){const big=V3();reach(base,tgt,i,wG>.5?PG:wS>.5?PS:PJ,wG>.5?UG:wS>.5?US:UJ,us)}
+  const W=wJ+wS+wG;for(let k=0;k<NK;k++){const s=k/(NK-1);gp.set(0,0,0);gu.set(0,0,0);if(wJ>.01){gp.addScaledVector(PJ[k],wJ/W);gu.addScaledVector(UJ[k],wJ/W)}if(wS>.01){gp.addScaledVector(PS[k],wS/W);gu.addScaledVector(US[k],wS/W)}if(wG>.01){gp.addScaledVector(PG[k],wG/W);gu.addScaledVector(UG[k],wG/W)}
+   const p=A[b+k],r=snap?1:k===0?1:Math.min(1,dt*(tgt?7:9-6*s)*(1+v*.6));if(k===0)p.copy(gp);else{p.lerp(gp,r);const o=A[b+k-1];a1.copy(p).sub(o);const l=a1.length()||1e-4,m=clamp(l,SEG*(tgt?.45:.80),SEG*1.06);p.copy(o).addScaledVector(a1,m/l);if(p.y<FY+.015)p.y=FY+.015;if(p.z>GZ)p.z=GZ}
+   Ud[b+k].lerp(gu,snap?1:Math.min(1,dt*5));if(Ud[b+k].lengthSq()<.01)Ud[b+k].copy(gu)}}snap=false}
+function step(dt){now+=dt;U.t.value=now%6283.1853;
+ if(now>until){if(mode==='glass'||now<visit)roam();else{toGlass(rnd(.35,.65));visit=now+rnd(38,65)}}
+ let f0=null,fd=99;for(const f of food){const d=f.m.position.distanceTo(P);if(d<fd){fd=d;f0=f}}grab=null;
+ if(f0){mode='food';const fp=f0.m.position;G.copy(fp).add(a1.set(0,.34,-.30));if(fd<1.25){grab=fp;if(fd<.95){a2.copy(P).addScaledVector(Y,-.34*SC).addScaledVector(Z,.12);fp.lerp(a2,Math.min(1,dt*2.6));if(fp.distanceTo(a2)<.10){S.remove(f0.m);food.splice(food.indexOf(f0),1);grab=null;bubble(P.clone().addScaledVector(Z,.25),.03);bre=.05}}}}
+ else if(mode==='food')toGlass(.5,9);
+ if(finger&&mode==='glass'){G.lerp(at(clamp(finger.x,.26,.74),clamp(finger.y-.04,.60,.74),ZG),Math.min(1,dt*.9));until=Math.max(until,now+5)}
+ const want=G.clone().sub(P),dist=want.length(),near=mode==='glass'?dist<.75:mode==='rest'?dist<.55:mode==='food'?dist<.8:false;if(mode==='swim'&&dist<.6)until=Math.min(until,now);
+ // crawl a little now and then while on the sand
+ if(mode==='rest'&&near&&Math.random()<dt*.12){const[w]=span(G.z);G.x=clamp(G.x+rnd(-.5,.5),-.6*w,.6*w);G.z=clamp(G.z+rnd(-.2,.3),.2,1.6)}
+ const sp=mode==='food'?1.5:now<visit-7.5&&pal==='pale'?2.0:.75;
+ if(near){P.addScaledVector(want,Math.min(1,dt*(mode==='rest'?.8:1.5)));v+=(0-v)*Math.min(1,dt*2.5);P.y+=Math.sin(now*1.1)*.045*dt*(mode==='glass'?1:0);ph+=dt*1.6}
+ else{const w=want.clone().normalize(),an=dir.angleTo(w);if(an>.001){if(an>3)w.add(a1.set(0,0,.4)).normalize();q1.setFromUnitVectors(dir,w);dir.applyQuaternion(q2.identity().slerp(q1,Math.min(1,dt*2.4/an))).normalize()}ph+=dt*(2.6+sp*1.6);const th=Math.pow(clamp(.5+.5*Math.sin(ph),0,1),2);v+=(sp*(.35+1.5*th)*clamp(dist*1.1,.3,1)-v)*Math.min(1,dt*(th>.4?4:1.3));P.addScaledVector(dir,v*dt)}
+ const L=(a,b,r)=>a+(b-a)*Math.min(1,dt*r);wJ=L(wJ,near?0:1,near?2.2:2.8);wS=L(wS,near&&mode==='rest'?1:0,2.2);wG=L(wG,near&&mode!=='rest'?1:0,2.0);
+ // what he is looking at
+ const tg=f0?f0.m.position:finger?at(finger.x,finger.y,7.2):seen&&now-seen.t<3?a3.set(seen.x*3.2,seen.y*1.4,11):a3.set(Math.sin(now*.23)*.8,.1+Math.sin(now*.31)*.25,10);eye.lerp(tg,Math.min(1,dt*3));
+ if(now>tiltT){tiltT=now+rnd(2.5,6);tilt=rnd(-.28,.28)}
+ a1.set(tilt*(near?1:0),1,near?-.28:-.1);if(!near)a1.set(0,.42,-.05).addScaledVector(dir,.85*clamp(.3+v,0,1));a1.normalize();lean.lerp(a1,Math.min(1,dt*2.2)).normalize();
+ a2.copy(eye).sub(P).normalize();if(!near)a2.multiplyScalar(.5).add(a3.set(0,0,.6));a2.addScaledVector(lean,-a2.dot(lean));if(a2.lengthSq()<.02)a2.set(0,-.3,1).addScaledVector(lean,-lean.z);a2.normalize();a3.copy(lean).cross(a2).normalize();m4.makeBasis(a3,lean,a2);q1.setFromRotationMatrix(m4);Qb.slerp(q1,snap?1:Math.min(1,dt*2.6));
+ // head and mantle: the mantle trails and breathes
+ const sc=V3(SC,SC,SC);U.HB.value.compose(P,Qb,sc);q1.setFromAxisAngle(a1.set(1,0,0),(near?-.10:.16)+.05*Math.sin(now*1.3)).multiply(q2.setFromAxisAngle(a2.set(0,0,1),-tilt*.35*(near?1:0)+.05*Math.sin(now*.9)));q2.copy(Qb).multiply(q1);U.MB.value.compose(a1.set(0,.3*SC,-.05).applyQuaternion(Qb).add(P).sub(a2.set(0,.3*SC,-.05).applyQuaternion(q2)),q2,sc);
+ bre=L(bre,0,3);U.br.value=(near?.030*Math.sin(now*1.9):-.085*Math.sin(ph)*clamp(.3+v,0,1))+bre;
+ arms(dt);
+ // colour
+ U.wr.value=Math.min(99,U.wr.value+dt*wsp*(U.wr.value>6?30:1));if(now>npal){npal=now+rnd(22,45);if(mode==='rest')recol('sand',V3(P.x,FY,P.z),.8);else if(mode!=='glass')recol(['rust','violet','teal','gold','rose'][Math.floor(rnd(0,5))],null,1.1)}if(mode==='rest'&&near&&wS>.9&&pal!=='sand'&&U.wr.value>6)recol('sand',V3(P.x,FY,P.z),.7);
+ const fx=x=>x-Math.floor(x);U.co.value.set(fx(now*.021),fx(now*.013),fx(-now*.017),fx(now*.019));
+ // eyes
+ if(now>nbl){blink=1;nbl=now+rnd(3,8)}blink=Math.max(0,blink-dt*3.2);sq=L(sq,finger||f0?1.15:mode==='glass'?.85:.5,2);const pq=clamp((U.wr.value-.3)/.5,0,1);
+ for(const{e,m,o,ax}of eyes){e.matrix.copy(U.HB.value).multiply(m4.makeTranslation(o.x,o.y,o.z));e.matrixWorldNeedsUpdate=true;const u=m.uniforms,a=ax.clone().applyQuaternion(Qb),w=o.clone().applyMatrix4(U.HB.value),d=eye.clone().sub(w).normalize(),g=a.angleTo(d),M=.62;if(g>M)d.copy(a).applyQuaternion(q2.identity().slerp(q1.setFromUnitVectors(a,d),M/g));u.g.value.lerp(d,Math.min(1,dt*9));u.up.value.copy(UP).lerp(a1.set(0,1,0).applyQuaternion(Qb),.25);u.hu.value.copy(a1);u.li.value=Math.sin(Math.min(1,blink)*Math.PI);u.sz.value=sq;u.pc.value.copy(U.pa.value[1]).lerp(U.pb.value[1],pq)}
+ for(const k of ink)if(k.l>0){k.l-=dt/5.5;k.s+=dt*k.r*clamp(k.l,0,1);k.e.position.addScaledVector(k.v,dt*k.l);k.e.rotation.z+=dt*.1;k.e.scale.setScalar(k.s);k.m.uniforms.a.value=Math.min(1,k.l*1.5)*Math.min(1,(1-k.l)*12+.3);if(k.l<=0)k.e.visible=false}
+ for(let i=bub.length;i--;){const b=bub[i],p=b.m.position;p.y+=dt*(.5+b.r*6);p.x+=Math.sin(now*4+b.a)*dt*.12;if(p.y>span(p.z)[1]+.2){S.remove(b.m);bub.splice(i,1)}}
+ for(let i=food.length;i--;){const f=food[i],p=f.m.position;if(p.y>f.y&&f!==f0)p.y-=dt*.22,p.x+=Math.sin(now*2+f.a)*dt*.06;f.m.rotation.x+=dt;if((f.l-=dt)<0){S.remove(f.m);food.splice(i,1)}}}
+/* ---- touch */
+const bar=$('bar');let hide=0;let wake=()=>{bar.classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>bar.classList.add('off'),6000)};
+const cv=$('c'),pt=e=>finger={x:e.clientX/innerWidth,y:e.clientY/innerHeight};let fT=0,pi_=0;const order=['violet','teal','rose','gold','rust'];
+function tap(x,y){if(now<flee)return;taps=taps.filter(q=>now-q<1.8);taps.push(now);if(taps.length>=5){taps=[];squirt();return}finger={x,y};if(mode!=='food'){if(mode!=='glass')toGlass(x,11);until=Math.max(until,now+9)}recol(order[pi_++%order.length],at(x,y,ZG),2.6)}
+cv.addEventListener('pointerdown',e=>{clearTimeout(fT);try{cv.setPointerCapture(e.pointerId)}catch(x){}tap(e.clientX/innerWidth,e.clientY/innerHeight);wake();play()});
+cv.addEventListener('pointermove',e=>{if(finger&&e.buttons)pt(e)});for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>{clearTimeout(fT);fT=setTimeout(()=>finger=null,2600)});
+function feed(){for(let i=0;i<3;i++){const z=rnd(1.8,3.2),[w,H]=span(z),m=new T.Mesh(bG,fM);m.scale.set(.045,.032,.045);m.position.set(rnd(-.45,.45)*w,H*rnd(.15,.6),z);S.add(m);food.push({m,y:-.45*H,a:rnd(0,6),l:40})}}
+$('feed').onclick=()=>{feed();wake()};$('call').onclick=()=>{toGlass(.5,22);wake()};
+/* ---- the optional camera: compares tiny pictures to find movement. Nothing is saved or sent */
+let st=null,cT=0,pf=null;const msg=(t,s)=>{$('msg').textContent=t;clearTimeout(msg.t);if(t)msg.t=setTimeout(()=>$('msg').textContent='',s||5000)},keep=v=>{try{localStorage.setItem('octo_cam',v)}catch(e){}};
+const cvd=document.createElement('video');cvd.muted=true;cvd.playsInline=true;const cc=document.createElement('canvas');cc.width=48;cc.height=36;const cg=cc.getContext('2d',{willReadFrequently:true});
+function camOff(){clearInterval(cT);if(st)st.getTracks().forEach(t=>t.stop());st=null;pf=null;seen=null;$('see').textContent='Let him see you';$('see').classList.remove('on')}
+async function camOn(quiet){try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240},frameRate:{ideal:10}},audio:false})}catch(e){if(!quiet)msg(e&&e.name==='NotAllowedError'?'The camera is blocked for this page. Allow it in the browser settings to use this.':'No camera found on this screen');keep('0');return}
+ cvd.srcObject=st;try{await cvd.play()}catch(e){}keep('1');$('see').textContent='Stop watching';$('see').classList.add('on');if(!quiet)msg('He can see you move now. The picture never leaves this tablet.');cT=setInterval(()=>{if(document.hidden||cvd.readyState<2)return;cg.drawImage(cvd,0,0,48,36);moved(cg.getImageData(0,0,48,36).data)},160)}
+function moved(d){const g=new Float32Array(1728);let s=0,x=0,y=0;for(let i=0;i<1728;i++)g[i]=(d[i*4]+d[i*4+1]*2+d[i*4+2])/4;if(pf){let md=0;for(let i=0;i<1728;i++)md+=g[i]-pf[i];md/=1728;for(let i=0;i<1728;i++){const q=Math.abs(g[i]-pf[i]-md);if(q>16){s+=q;x+=q*(i%48);y+=q*Math.floor(i/48)}}}pf=g;if(s<260)return;
+ const nx=1-2*x/s/47,ny=1-2*y/s/35,fresh=!seen||now-seen.t>20;if(!seen)seen={x:nx,y:ny,t:now};seen.x+=(nx-seen.x)*.45;seen.y+=(ny-seen.y)*.45;seen.t=now;if(mode==='glass')until=Math.max(until,now+5);else if(fresh&&mode!=='food')toGlass(.5+nx*.25,14)}
+$('see').onclick=()=>{wake();st?(camOff(),keep('0')):camOn()};
+try{if(localStorage.getItem('octo_cam')==='1'&&navigator.permissions)navigator.permissions.query({name:'camera'}).then(p=>{if(p.state==='granted')camOn(true)}).catch(()=>{})}catch(e){}
+addEventListener('pagehide',()=>st&&camOff());
+/* ---- run */
+const sea=$('sea'),play=()=>{const p=sea.play();p&&p.catch&&p.catch(()=>{})};
+function size(){R.setPixelRatio(dpr);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}addEventListener('resize',size);size();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)play()});
+let n=0,t0=0,slow=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.06,(t-last)/1000||0);if(slow&&t-last<31)return;last=t;step(dt);if(cpu)bend();R.render(S,cam);n++;if(t-t0>1800){const f=n/(t-t0)*1000;window.axFps=f;if(t0&&!document.hidden){if(f<50&&!slow)slow=1;else if(slow&&f<22&&dpr>.6){dpr*=.82;size()}}n=0;t0=t}}
+const b=await(await fetch('octo.bin')).arrayBuffer(),dv=new DataView(b),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));let o=4+hl;const pad=k=>Math.ceil(k/4)*4;
+{const pi=new Int16Array(b.slice(o,o+H.n*6));o+=pad(H.n*6);const ni=new Int8Array(b.slice(o,o+H.n*3));o+=pad(H.n*3);const ao=new Uint8Array(b.slice(o,o+H.n));o+=pad(H.n);const uv=new Uint16Array(b.slice(o,o+H.n*4));o+=H.n*4;const ix=new Uint16Array(b.slice(o,o+H.f*6)),p3=new Float32Array(H.n*3),n3=new Float32Array(H.n*3),e4=new Float32Array(H.n*4);for(let i=0;i<p3.length;i++){p3[i]=pi[i]*H.s;n3[i]=ni[i]/127}for(let i=0;i<H.n;i++)e4[i*4]=ao[i]/255;
+const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p3,3));g.setAttribute('normal',new T.BufferAttribute(n3,3));g.setAttribute('ex',new T.BufferAttribute(e4,4));g.setAttribute('auv',new T.BufferAttribute(uv,2,true));g.setIndex(new T.BufferAttribute(ix,1));add(g,mat(['BODY']))}
+/* ---- drawing modes. Chips differ, so before he appears each part is drawn into a tiny hidden picture and checked. If any part
+   comes out empty or black the next, simpler mode is tried: 0 normal, 1 bending worked out here instead of on the chip, 2 and 3 the same two with simpler light, 4 plain colours */
+const MODES=[[0,''],[1,''],[0,'M'],[1,'M'],[1,'P']];let md=-1,errs=[],cpu=false;
+R.debug.onShaderError=(gl,pr,v,f)=>{for(const x of[v,f]){const l=(gl.getShaderInfoLog(x)||'').trim();if(l)errs.push(l.split('\n')[0])}const l=(gl.getProgramInfoLog(pr)||'').trim();if(l)errs.push(l.split('\n')[0])};
+function useMode(k){md=k;const[c,f]=MODES[k];cpu=!!c;for(const q of parts){const m=q.material,d=m.defines;delete d.CPU;if(c)d.CPU=1;m.fragmentShader=(f==='P'?FP:f==='M'?FM:FS)+(Q.get('fail')&&k<+Q.get('fail')?'\nbroken':'');m.needsUpdate=true;if(c&&!q.geometry.attributes.cp){const n=q.geometry.attributes.position.count;for(const a of['cp','cn','c1','c2']){const b=new T.BufferAttribute(new Float32Array(n*3),3);b.setUsage(T.DynamicDrawUsage);q.geometry.setAttribute(a,b)}}}if(cpu)bend()}
+/* the same bending as the vertex shader, done here */
+function bend(){const hb=U.HB.value.elements,mb=U.MB.value.elements,br=U.br.value,p=V3(),tt=V3(),uu=V3(),p2_=V3(),t2=V3(),u2=V3(),bb=V3(),ct=V3(0,-.62,0).applyMatrix4(U.HB.value);
+ const arm=(n,s,p,t,u)=>{const k=clamp(s,0,1)*(NK-1),i=Math.min(Math.floor(k),NK-2),f=k-i,o=n*NK,a=A[o+Math.max(i-1,0)],b=A[o+i],c=A[o+i+1],d=A[o+Math.min(i+2,NK-1)];for(const x of['x','y','z']){const A_=a[x],B=b[x],C=c[x],D=d[x],q=2*A_-5*B+4*C-D,r=3*B-A_-3*C+D;p[x]=.5*(2*B+(C-A_)*f+q*f*f+r*f*f*f);t[x]=.5*((C-A_)+2*q*f+3*r*f*f)}t.normalize();u.copy(Ud[o+i]).lerp(Ud[o+i+1],f);u.addScaledVector(t,-u.dot(t)).normalize()};
+ for(const q of parts){const g=q.geometry.attributes,D=q.material.defines,Po=g.position.array,No=g.normal.array,E=g.ex.array,cp=g.cp.array,cn=g.cn.array,c1=g.c1.array,c2=g.c2.array,n=g.position.count;let la=-1,ls=-1;
+  for(let v=0;v<n;v++){const a=v*3,e=v*4;if(D.BODY){let x=Po[a],y=Po[a+1],z=Po[a+2];const w=sm(.12,.80,y),k=1-w;x*=1+br*w;z=(z+.24*w)*(1+br*w)-.24*w;y+=br*.25*w;for(let c=0;c<3;c++){const m0=hb[c]*k+mb[c]*w,m1=hb[4+c]*k+mb[4+c]*w,m2=hb[8+c]*k+mb[8+c]*w;cp[a+c]=m0*x+m1*y+m2*z+hb[12+c]*k+mb[12+c]*w;c1[a+c]=m0;c2[a+c]=m1;cn[a+c]=m0*No[a]+m1*No[a+1]+m2*No[a+2]}continue}
+   if(E[e]!==la||E[e+1]!==ls){la=E[e];ls=E[e+1];arm(la,ls,p,tt,uu);bb.copy(tt).cross(uu)}
+   if(D.ARM){const x=Po[a]*SC,y=Po[a+1]*SC,z=Po[a+2]*SC,i=No[a],j=No[a+1],k=No[a+2];cp[a]=p.x+tt.x*x+bb.x*y+uu.x*z;cp[a+1]=p.y+tt.y*x+bb.y*y+uu.y*z;cp[a+2]=p.z+tt.z*x+bb.z*y+uu.z*z;cn[a]=tt.x*i+bb.x*j+uu.x*k;cn[a+1]=tt.y*i+bb.y*j+uu.y*k;cn[a+2]=tt.z*i+bb.z*j+uu.z*k}
+   else{arm((la+1)%8,ls,p2_,t2,u2);const w=E[e+2],b=4*w*(1-w)*.30*(1-ls),m=t2.clone().lerp(tt,1-w),r=p.clone().lerp(p2_,w).lerp(ct,b);cp[a]=r.x;cp[a+1]=r.y;cp[a+2]=r.z;m.cross(p2_.clone().sub(p));cn[a]=m.x;cn[a+1]=m.y;cn[a+2]=m.z}
+   c1[a]=tt.x;c1[a+1]=tt.y;c1[a+2]=tt.z;c2[a]=uu.x;c2[a+1]=uu.y;c2[a+2]=uu.z}
+  g.cp.needsUpdate=g.cn.needsUpdate=g.c1.needsUpdate=g.c2.needsUpdate=true}}
+function check(){const N=128,rt=new T.WebGLRenderTarget(N,N),px=new Uint8Array(N*N*4),c=new T.PerspectiveCamera(30,1,.1,40);c.position.set(P.x,P.y+.3,P.z+5.5);c.lookAt(P.x,P.y-.2,P.z);c.updateMatrixWorld();const vis=S.children.map(q=>q.visible);window.axSeen=[];let ok=true;
+ for(const q of parts){S.children.forEach(z=>z.visible=z===q);R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(S,c);R.readRenderTargetPixels(rt,0,0,N,N,px);let n=0;for(let i=0;i<px.length;i+=4)if(px[i+3]>20&&px[i]+px[i+1]+px[i+2]>24)n++;axSeen.push(n);if(n<20||n>N*N*.8)ok=false}
+ R.setRenderTarget(null);S.children.forEach((z,i)=>z.visible=vis[i]);rt.dispose();return ok}
+function pick(){const k0=clamp(+Q.get('mode')||0,0,MODES.length-1),sv=P.clone();ax.set(V3(0,0,0),'glass');for(let i=0;i<6;i++)step(.03);let ok=false;for(let k=k0;k<MODES.length&&!ok;k++){useMode(k);try{ok=check()}catch(e){errs.push(String(e))}}ax.set(sv,'swim');until=0;
+ const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info'),chip=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);window.axInfo={md,ok,chip,errs:errs.slice(0,3),seen:axSeen};if(md>k0||!ok){const t=document.createElement('small');t.style.cssText='color:#eafcffb0;font:500 13px Roboto,sans-serif;max-width:60vw;text-shadow:0 1px 4px #001a28';t.textContent=(ok?'Backup drawing '+md:'This screen could not draw him')+' · '+chip+(errs[0]?' · '+errs[0].slice(0,160):'');bar.append(t);if(!ok){for(const{e}of eyes)e.visible=false;bar.classList.remove('off');wake=()=>{}}}}
+window.ax={bend,step,P,eye,go,toGlass,feed,moved,tap,squirt,recol,V3,cam,S,R,U,A,st:()=>({mode,pal,P:P.toArray().map(x=>+x.toFixed(2)),w:[wJ,wS,wG].map(x=>+x.toFixed(2)),food:food.length,seen,finger}),set:(p,m)=>{P.copy(p);G.copy(p);mode=m;wJ=m==='swim'?1:0;wS=m==='rest'?1:0;wG=m==='glass'?1:0;snap=true;until=now+999}};
+pick();if(Q.has('still')){const s=Q.get('still');last=0;window.eyeErr=()=>errs;if(s==='front')ax.set(at(.5,.58,ZG),'glass');if(s==='rest')ax.set(V3(0,FY+.44,1.2),'rest');if(s==='swim'){ax.set(V3(-1.6,-.7,1.6),'swim');G.set(4,1,1.6)}for(let i=0;i<70;i++)step(.033);if(cpu)bend();R.render(S,cam);document.title='ready'}else{play();requestAnimationFrame(loop);document.title='ready'}
+</script></body></html>
