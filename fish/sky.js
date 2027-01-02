@@ -3,7 +3,7 @@
 const LAT=42.34,LON=-88.04,R=Math.PI/180;
 function sun(ms){const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*R,q=280.459+.98564736*d,l=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-.00000036*d)*R,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),dec=Math.asin(Math.sin(e)*Math.sin(l)),h=((18.697374558+24.06570982441908*d)*15+LON)*R-ra;return Math.asin(Math.sin(LAT*R)*Math.sin(dec)+Math.cos(LAT*R)*Math.cos(dec)*Math.cos(h))/R}
 const ORDER=["dawn","day","sunset","night"],LOOK={
- day:{t:[1,1,1],f:[.022,.115,.145],n:0},dawn:{t:[1.02,.84,.92],f:[.085,.075,.145],n:.1},sunset:{t:[1.16,.82,.60],f:[.115,.060,.055],n:.1},night:{t:[.34,.50,.84],f:[.005,.014,.045],n:1}};
+ day:{t:[1,1,1],f:[.022,.115,.145],n:0},dawn:{t:[.72,.62,.74],f:[.085,.075,.145],n:.1},sunset:{t:[.92,.62,.44],f:[.115,.060,.055],n:.1},night:{t:[.085,.165,.38],f:[.005,.014,.045],n:1}};
 const force=(/[?&]sky=(dawn|day|sunset|night)/.exec(location.search)||[])[1];
 function at(ms){const e=sun(ms),up=sun(ms+3e5)>e,p=force||(e>9?"day":e<-6?"night":up?"dawn":"sunset");return{p:p,dusk:!force&&(p==="dawn"||p==="sunset")?Math.max(0,Math.min(1,-e/6))*.5:0,sun:e}}
 const base=(document.currentScript&&document.currentScript.src||"").replace(/sky\.js.*/,""),file=p=>base+"water"+(p==="day"?"":"-"+p);
