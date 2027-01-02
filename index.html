@@ -1923,9 +1923,9 @@ function nhlHTML(){if(!HKG)return`<div class="slide"><div class="wc">${HKSTAT||"
   if(x.k==="s"||x.x&&x.k==="g"){HSk=kyx(x.x);HSt=Date.now();if(DG)DGk=HSk;paintSt();return}if(x.k==="q")return;
   window.closeClock();window.arSync&&window.arSync();if(x.k==="g"){(x.lg==="NFL"?setTeam:x.lg==="NBA"?setBTeam:setHTeam)("CHI");return}if(x.go==="ufc"||x.k==="r"){evId=x.ev||x.id;LS.s("fn_ev",evId);go("ufc")}else go(x.go)}
  /* Tank clock styles (glowing fish, axolotl): the frame only exists while it's on screen */
- const FKS={ft:["fish/index.html?clock=1&v=2","Fish tank"],ax:["fish/axolotl.html?v=4","Axolotl tank"],op:["fish/octopus.html?v=2","Octopus tank"]};
+ const FKS={ft:["fish/index.html?clock=1&v=3","Fish tank"],ax:["fish/axolotl.html?v=5","Axolotl tank"],op:["fish/octopus.html?v=3","Octopus tank"]};
  let FK=null,FKm="",FKt=0,FKn=0,FKr=0;
- function fkNew(){if(FK)FK.remove();const k=FKm;FK=document.createElement("iframe");FK.id="ncfk";FK.title=FKS[k][1];FK.tabIndex=-1;FK.allow="camera";FK.src=FKS[k][0];FKt=Date.now();FK.onload=()=>{try{FK.contentDocument.addEventListener("pointerdown",()=>document.body.classList.remove("gbv"),true)}catch(e){}};el.insertBefore(FK,W)}
+ function fkNew(){if(window.TANKSKY)el.style.setProperty("--wp","url("+TANKSKY.pic()+")");if(FK)FK.remove();const k=FKm;FK=document.createElement("iframe");FK.id="ncfk";FK.title=FKS[k][1];FK.tabIndex=-1;FK.allow="camera";FK.src=FKS[k][0];FKt=Date.now();FK.onload=()=>{try{FK.contentDocument.addEventListener("pointerdown",()=>document.body.classList.remove("gbv"),true)}catch(e){}};el.insertBefore(FK,W)}
  function fkSync(){const k=!DK&&el.classList.contains("show")&&FKS[P.m]?P.m:"";el.classList.toggle("ft",!!k);el.classList.toggle("axc",k==="ax"||k==="op");if(FK&&FKm!==k){FK.remove();FK=null}if(FKm!==k){FKn=0;FKr=0}FKm=k;if(k&&!FK&&Date.now()>FKr)fkNew();else if(FK)fkGuard()}
  /* looks after the tank: if it lost the graphics chip, stopped drawing or never loaded, take it away (the water picture stays) and start a new one,
     waiting longer each time it happens again. Also starts a fresh one every 45 quiet minutes so nothing builds up. */
@@ -2243,7 +2243,7 @@ else{if((a==="raf"||a==="bjj")&&(location.search.match(/[?&]ev=([^&]+)/)||[])[1]
 #dkN .m{flex:1;min-width:0;line-height:1.18}#dkN .m>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dkN .m b{font-size:24px;font-weight:800}#dkN .m span{font-size:18px;color:#cfe0ff}
 #dkN .t{flex:none;text-align:right;font-size:25px;font-weight:800;color:#7fd4ff;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}#dkN .t.lv{color:#ff5a5a}#dkN .t small{display:block;font-size:16px;font-weight:700;color:#cfe0ff}
 #dkN .e{padding:44px 20px;text-align:center;font-size:24px;font-weight:700;color:#9fb0e8}#dkN .w{color:#7CFC9A}#dkN .l{color:#aab7da}
-#nclock.ft::before{content:"";position:absolute;inset:0;background:#04202f url(fish/water.jpg) 50% 100%/cover;opacity:min(1,calc(.2 + var(--o)))}#ncfk{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;background:#04202f url(fish/water.jpg) 50% 100%/cover;opacity:min(1,calc(.2 + var(--o)))}
+#nclock.ft::before{content:"";position:absolute;inset:0;background:#04202f var(--wp,url(fish/water.jpg)) 50% 100%/cover;opacity:min(1,calc(.2 + var(--o)))}#ncfk{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;background:#04202f var(--wp,url(fish/water.jpg)) 50% 100%/cover;opacity:min(1,calc(.2 + var(--o)))}
 #nclock.ft .stars{display:none}#nclock.ft .wrap{color:#fff;color:var(--c);pointer-events:none;margin-bottom:30vh;opacity:min(1,calc(.35 + var(--o)))}#nclock.ft .tm{font-size:min(20vw,32vh);font-weight:400;text-shadow:0 .6vh 3vh #001a28cc,0 0 1vh #001a2899}#nclock.axc .wrap{position:absolute;top:3vh;margin:0}#nclock.axc .tm{font-size:min(13vw,19vh)}#nclock.axc .dt{font-size:min(2.2vw,3.4vh);letter-spacing:.16em;margin-top:0}#nclock.axc .tp{font-size:min(2.2vw,3.4vh);letter-spacing:.08em;margin-top:.6vh}#nclock.axc .nxt{display:none}
 #nclock.ft .dt,#nclock.ft .tp,#nclock.ft .nxt{text-shadow:0 2px 10px #001a28,0 0 4px #001a28;opacity:1}
 #nclock.dgf #ncbg{visibility:hidden}#nclock.dgf #ncst .dkC{box-shadow:none!important}#nclock.dgf .fso{display:none}#nclock.dgf .fsx{display:inline}
@@ -2485,4 +2485,5 @@ try{navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBee
 </script>
 <script>/* logos on the dock buttons reuse the home page pictures */
 (function(){const g=a=>{const i=document.querySelector('#home .hc [data-a="'+a+'"] img');return i?i.src:""},st=document.createElement("style");st.textContent='.dmU{background-image:url("'+g("ufc")+'")!important}.dmB{background-image:url("'+g("bjj")+'")!important}.dmR{background-image:url("'+g("raf")+'")!important}';document.head.appendChild(st)})();</script>
+<script src="fish/sky.js?v=1" defer></script>
 </body></html>

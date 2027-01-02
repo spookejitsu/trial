@@ -18,11 +18,11 @@ button:disabled{opacity:.4}
 button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 #feed{background:#ffd166;border-color:#ffd166;color:#241800}
 #feed:active{background:#ffe3a1}
-#sea{object-fit:cover;object-position:50% 100%;background:#04202f url(water.jpg) 50% 100%/cover;pointer-events:none}
+#sea{object-fit:cover;object-position:50% 100%;background:#04202f;pointer-events:none}
 </style>
 </head>
 <body>
-<video id="sea" poster="water.jpg" muted loop autoplay playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1"></video>
+<video id="sea" muted loop autoplay playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1"></video><script src="sky.js?v=1"></script><script src="glass.js?v=1"></script>
 <canvas id="tank" role="img" aria-label="Glowing text fish and shrimp in a tank of moving water"></canvas>
 <button id="dots" hidden aria-label="Tank buttons">•••</button><div id="bar">
 <button id="feed">Feed</button>
@@ -30,7 +30,7 @@ button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 <button id="more" aria-label="Add a fish">+ fish</button>
 <button id="lessS" aria-label="Remove a shrimp">− shrimp</button>
 <button id="moreS" aria-label="Add a shrimp">+ shrimp</button>
-<button id="full">Full screen</button>
+<button id="crawl">Starfish or snail</button><button id="aday">Whole day</button><button id="full">Full screen</button>
 </div>
 <script>
 {
@@ -49,8 +49,8 @@ const save=()=>{try{localStorage.setItem("glowtank",JSON.stringify(S))}catch(e){
 // Water: a rendered, seamlessly looping video. If it can't play, its first frame stays up as a still
 // In the Live Dock (?dock) this page is a small tile that grows to the full screen. The tile uses a lighter copy of the video
 const CLOCK=/[?&]clock/.test(location.search),DOCK=/[?&]dock/.test(location.search),sea=document.getElementById("sea");let mini=false;
-function seaPick(){const f=mini?"water-small.mp4":"water.mp4";if(sea.dataset.f===f)return;const t=sea.currentTime||0;sea.dataset.f=f;sea.src=f;sea.addEventListener("loadedmetadata",()=>{try{sea.currentTime=t%sea.duration}catch(e){}},{once:true});seaPlay()}
-function seaPlay(){try{const p=sea.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function seaPick(){if(!mini){if(!TANKSKY.phase)TANKSKY.start(sea);return}const f=mini?"water-small.mp4":"water.mp4";if(sea.dataset.f===f)return;const t=sea.currentTime||0;sea.dataset.f=f;sea.src=f;sea.addEventListener("loadedmetadata",()=>{try{sea.currentTime=t%sea.duration}catch(e){}},{once:true});seaPlay()}
+function seaPlay(){if(TANKSKY.phase){TANKSKY.play();return}try{const p=sea.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 sea.addEventListener("ended",()=>{sea.currentTime=0;seaPlay()});
 
 // Each glowing character is drawn once and reused: live glow is too slow on a tablet
@@ -141,12 +141,16 @@ function draw(){c.clearRect(0,0,W,H);
  for(const s of say){c.globalAlpha=Math.min(1,s.a*1.5);c.fillStyle="#f3ffb0";const w=c.measureText(s.t).width/2;c.fillText(s.t,Math.max(w+8,Math.min(W-w-8,s.x)),s.y)}c.globalAlpha=1}
 
 let fedDirty=false,odd=0;setInterval(()=>{if(fedDirty){fedDirty=false;save()}},3000);
-function loop(t){tank.beat=performance.now();if(mini&&(odd^=1)){requestAnimationFrame(loop);return}const dt=Math.min(.07,(t-last)/1000||0);last=t;step(dt*slow);draw();if(hideAt&&t>hideAt){hideAt=0;bar.classList.add("off")}requestAnimationFrame(loop)}
+const SP=Array.from({length:44},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6.28,r:.5+Math.random()})),SG=document.createElement("canvas");SG.width=SG.height=32;{const q=SG.getContext("2d"),a=q.createRadialGradient(16,16,0,16,16,16);a.addColorStop(0,"rgba(220,255,250,1)");a.addColorStop(.2,"rgba(90,245,220,.8)");a.addColorStop(1,"rgba(40,200,190,0)");q.fillStyle=a;q.fillRect(0,0,32,32)}
+// tiny glowing specks after dark
+function specks(dt,t){const n=TANKSKY.phase?TANKSKY.n:0;if(n<.05)return;const c=cv.getContext("2d");c.save();c.setTransform(1,0,0,1,0,0);c.shadowBlur=0;for(const s of SP){s.y-=dt*.006*s.r;s.x+=Math.sin(t*.3+s.p)*dt*.004;if(s.y<-.02){s.y=1.02;s.x=Math.random()}const k=H*.011*s.r;c.globalAlpha=Math.min(1,n)*(.18+.6*Math.pow(.5+.5*Math.sin(t*.8+s.p*5),3));c.drawImage(SG,s.x*W-k,s.y*H-k,k*2,k*2)}c.restore()}
+function loop(t){tank.beat=performance.now();if(mini&&(odd^=1)){requestAnimationFrame(loop);return}const dt=Math.min(.07,(t-last)/1000||0);last=t;step(dt*slow);draw();specks(dt,t/1000);if(hideAt&&t>hideAt){hideAt=0;bar.classList.add("off")}requestAnimationFrame(loop)}
 function wake(){bar.classList.remove("off");hideAt=performance.now()+6000}
 // Keep the tablet's screen on where the browser allows it
 let lock=null;async function stayOn(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}}catch(e){lock=null}}
 
 cv.addEventListener("pointerdown",e=>{const k=W/innerWidth;feed(e.clientX*k,Math.max(U*1.4,Math.min(H*.85,e.clientY*k)));if(CLOCK){bar.classList.add("off");hideAt=0}else wake();stayOn();seaPlay()});
+$("crawl").addEventListener("click",()=>{GLASS.add();hideAt=performance.now()+300});$("aday").addEventListener("click",()=>{TANKSKY.day();hideAt=performance.now()+300});
 $("feed").addEventListener("click",()=>{feed(R(W*.2,W*.8),U*1.5);feed(R(W*.2,W*.8),U*1.5);wake();stayOn()});
 $("more").addEventListener("click",()=>{if(S.n<MAX)S.n++;sync();wake()});
 $("less").addEventListener("click",()=>{if(S.n>1)S.n--;sync();wake()});
@@ -158,11 +162,11 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){stayOn();
 addEventListener("resize",size);
 /* the board watches this: still drawing? lost the graphics chip? how long since anyone touched it? */
 window.tank={beat:performance.now(),lost:false,touch:performance.now()};addEventListener('pointerdown',()=>tank.touch=performance.now(),true);
-addEventListener("pagehide",()=>{try{sea.pause();sea.removeAttribute("src");sea.load();cv.width=cv.height=1}catch(e){}});cv.addEventListener("contextlost",()=>{tank.lost=true;cv.style.display="none"});
+addEventListener("pagehide",()=>{try{TANKSKY.phase?TANKSKY.stop():(sea.pause(),sea.removeAttribute("src"),sea.load());cv.width=cv.height=1}catch(e){}});cv.addEventListener("contextlost",()=>{tank.lost=true;cv.style.display="none"});
 if(CLOCK){$("dots").hidden=false;$("dots").addEventListener("click",()=>{if(bar.classList.contains("off"))wake();else{bar.classList.add("off");hideAt=0}})}
 if(CLOCK)bar.style.bottom="26vh"; // leaves room for the board's own bar
 if(DOCK||CLOCK||!document.documentElement.requestFullscreen)$("full").hidden=true;
-size();sync();seaPlay();bubble(W*.3,H*.7,4);bubble(W*.7,H*.5,3);if(CLOCK)bar.classList.add("off");else wake();requestAnimationFrame(loop);
+if(!mini)GLASS.start($("dots"));size();sync();seaPlay();bubble(W*.3,H*.7,4);bubble(W*.7,H*.5,3);if(CLOCK)bar.classList.add("off");else wake();requestAnimationFrame(loop);
 }
 </script>
 </body>

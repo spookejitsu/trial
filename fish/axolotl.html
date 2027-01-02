@@ -3,23 +3,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#04202f;-webkit-user-select:none;user-select:none}
-#sea{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#04202f url(water.jpg) 50% 100%/cover;pointer-events:none}
+#sea{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #bar{position:fixed;left:28px;bottom:27vh;display:flex;flex-direction:column;align-items:flex-start;gap:10px;transition:opacity .5s}#bar.off{opacity:0;pointer-events:none}
 #bar button{font:700 17px Roboto,system-ui,sans-serif;min-height:50px;min-width:166px;padding:0 22px;border-radius:25px;border:1.5px solid #ffffff55;background:#06222fd9;color:#eafcff;cursor:pointer}#bar button.on{border-color:#ffc24a;background:#5a4210e0}
 #dots{position:fixed;left:24px;bottom:26px;width:54px;height:54px;border-radius:50%;border:1.5px solid #ffffff55;background:#06222fa8;color:#eafcff;font:800 22px/1 Roboto,system-ui,sans-serif;cursor:pointer;opacity:.6}#msg{position:fixed;left:0;right:0;top:31vh;text-align:center;color:#eafcff;font:600 17px Roboto,system-ui,sans-serif;text-shadow:0 1px 6px #001a28;padding:0 10vw;pointer-events:none}
 </style></head><body>
-<video id="sea" poster="water.jpg" muted loop autoplay playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1" src="water.mp4"></video>
+<video id="sea" muted loop autoplay playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1"></video><script src="sky.js?v=1"></script><script>TANKSKY.start(document.getElementById("sea"))</script>
 <canvas id="c" role="img" aria-label="A blue and purple axolotl swimming in a tank"></canvas>
 <div id="msg" role="status"></div>
-<button id="dots" aria-label="Tank buttons" aria-expanded="false">•••</button><div id="bar" class="off"><button id="feed">Feed</button><button id="call">Call him over</button><button id="see">Let him see you</button></div>
+<button id="dots" aria-label="Tank buttons" aria-expanded="false">•••</button><div id="bar" class="off"><button id="feed">Feed</button><button id="call">Call him over</button><button id="crawl">Starfish or snail</button><button id="aday">Watch a whole day</button><button id="see">Let him see you</button></div>
+<script src="glass.js?v=1"></script><script>GLASS.start(document.getElementById("dots"))</script>
 <script type="module">
 import * as T from '../octagon/three.js';
+import {glow} from './glow.mjs';
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 /* The wall tablet has a Mali-450: old WebGL 1 only, no textures in vertex shaders and only "mediump" in fragment shaders.
    So: never write a precision in a fragment shader, no texelFetch/textureLod/derivatives, and work texture positions out in the vertex shader. */
 const OPT={antialias:true,alpha:true,powerPreference:'high-performance'};if(Q.has('gl1'))OPT.context=$('c').getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:false,premultipliedAlpha:true});
 const R=new T.WebGLRenderer({...OPT,canvas:$('c'),antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0,0);R.outputColorSpace=T.LinearSRGBColorSpace;let dpr=Math.min(devicePixelRatio||1,1);
+const LT={value:new T.Vector3(1,1,1)},FG={value:new T.Vector3(.022,.115,.145)};
 const S=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40);cam.position.set(0,0,9);
 const NB=16,X0=-.05,SEG=.29,SC=.62; // spine joints, first joint, spacing, overall size
 /* ---- pictures painted ahead of time: skin colour, skin bumps, cloudy noise, and the moving light pattern */
@@ -27,7 +30,7 @@ const pic=(f,rep)=>new Promise((ok,no)=>{new T.TextureLoader().load(f,t=>{if(rep
 const[skin,bump,noise,caus]=await Promise.all([pic('axo_skin.jpg'),pic('axo_bump.jpg'),pic('axo_noise.jpg',1),pic('axo_light.jpg',1)]);
 let sd=7;const rd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 /* ---- one shader for all his parts. Every vertex follows the spine joints in B */
-const LP=[V3(-.5,-.17,.27),V3(-.5,-.17,-.27),V3(-2.02,-.13,.21),V3(-2.02,-.13,-.21)],U={B:{value:Array.from({length:NB+4},()=>new T.Matrix4())},t:{value:0},sk:{value:skin},ca:{value:caus},bm:{value:bump},nz:{value:noise},co:{value:new T.Vector4()},mo:{value:0},fl:{value:0},br:{value:0}};
+const LP=[V3(-.5,-.17,.27),V3(-.5,-.17,-.27),V3(-2.02,-.13,.21),V3(-2.02,-.13,-.21)],U={B:{value:Array.from({length:NB+4},()=>new T.Matrix4())},t:{value:0},sk:{value:skin},ca:{value:caus},bm:{value:bump},nz:{value:noise},co:{value:new T.Vector4()},mo:{value:0},fl:{value:0},br:{value:0},lt:LT,fg:FG};
 const SS='float ss(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*(3.-2.*x);}float sq(float x){return x*x;}';
 const JA=new Float32Array((NB+4)*16);
 const VS=`precision highp float;uniform mat4 B[${NB+4}];uniform vec4 co;uniform float t,mo,fl,br;${SS}
@@ -66,7 +69,7 @@ void main(){vec3 p=position,n=normal,ix=vec3(1.,0.,0.),iy=vec3(0.,1.,0.);rp=p;rn
 #endif
  u3=wp.xz*.34+wp.y*.12+co.xy;u4=wp.xz*.27+wp.y*.10+co.zw;
 }`;
-const FS=`uniform sampler2D sk,ca,bm,nz;varying vec3 rp,rn,wp,wn,mx,my;varying vec4 vx;varying vec2 u1,u2,u3,u4;
+const FS=`uniform vec3 lt,fg;uniform sampler2D sk,ca,bm,nz;varying vec3 rp,rn,wp,wn,mx,my;varying vec4 vx;varying vec2 u1,u2,u3,u4;
 ${SS}
 vec3 env(vec3 r){float u=r.y*.5+.5;vec3 c=mix(vec3(.015,.05,.07),vec3(.10,.30,.36),ss(.2,.75,u));c+=vec3(.75,.95,1.)*ss(.80,.97,u)*(.7+.5*sin(r.x*9.)*sin(r.z*8.));return c;}
 void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.,ao=1.,thin=0.,wet=1.,gw=.5;vec3 alb;
@@ -96,9 +99,9 @@ void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.,ao=1
  col+=alb*thin*vec3(1.2,1.1,1.3)*(.35+.65*clamp(-nl+.3,0.,1.))*.8;
  float gl=.35+1.1*gw;float nv=clamp(dot(N,V),0.,1.),fre=.028+.60*pow(1.-nv,4.5);vec3 H=normalize(L+V),H2=normalize(F+vec3(.3,.9,0.)+V);float nh=max(dot(N,H),0.),nh2=max(dot(N,H2),0.);
  col+=env(reflect(-V,N))*fre*wet*mix(.35,1.,ao)+vec3(1.,1.1,1.1)*(pow(nh,70.)*.42*gl+pow(nh,14.)*.055)*wet*ao*step(0.,nl)+vec3(.8,.95,1.)*pow(nh2,48.)*.13*wet*ao*gl;
- float ds=max(0.,length(cameraPosition-wp)-4.);col=mix(col,vec3(.022,.115,.145),1.-exp(-ds*.085));
+ float ds=max(0.,length(cameraPosition-wp)-4.);col=mix(col*lt,fg,1.-exp(-ds*.085));
  col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),al);}`;
-const FM=`uniform sampler2D sk;varying vec3 rp,rn,wp,wn;varying vec4 vx;varying vec2 u1;void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.;vec3 c;
+const FM=`uniform vec3 lt;uniform sampler2D sk;varying vec3 rp,rn,wp,wn;varying vec4 vx;varying vec2 u1;void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.;vec3 c;
 #ifdef SKIN
  c=texture2D(sk,u1).rgb*.95;c*=.5+.5*vx.x;
 #endif
@@ -108,8 +111,8 @@ const FM=`uniform sampler2D sk;varying vec3 rp,rn,wp,wn;varying vec4 vx;varying 
 #ifdef FIN
  c=vec3(.34,.34,.58);al=(1.-.6*vx.x)*vx.y;if(dot(N,V)<0.)N=-N;
 #endif
- float d=.55+.45*max(dot(N,V),0.)+.35*N.y;vec3 H=normalize(vec3(.28,1.,.38)+V);float h=max(dot(N,H),0.);h*=h;h*=h;h*=h;gl_FragColor=vec4(c*d*vec3(.88,1.06,1.06)+h*h*.14,al);}`;
-const FP=`varying vec3 rp,rn,wp,wn;varying vec4 vx;void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.;vec3 c=mix(vec3(.42,.38,.62),mix(vec3(.16,.28,.56),vec3(.34,.20,.52),.5+.5*sin(rp.x*3.+rp.z*2.)),clamp(rn.y+.6,0.,1.));
+ float d=.55+.45*max(dot(N,V),0.)+.35*N.y;vec3 H=normalize(vec3(.28,1.,.38)+V);float h=max(dot(N,H),0.);h*=h;h*=h;h*=h;gl_FragColor=vec4(c*d*vec3(.88,1.06,1.06)+h*h*.14,al);gl_FragColor.rgb*=lt*.8+.2;}`;
+const FP=`uniform vec3 lt;varying vec3 rp,rn,wp,wn;varying vec4 vx;void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.;vec3 c=mix(vec3(.42,.38,.62),mix(vec3(.16,.28,.56),vec3(.34,.20,.52),.5+.5*sin(rp.x*3.+rp.z*2.)),clamp(rn.y+.6,0.,1.));
 #ifdef GILL
  c=vec3(.50,.20,.46);
 #endif
@@ -120,7 +123,7 @@ const FP=`varying vec3 rp,rn,wp,wn;varying vec4 vx;void main(){vec3 N=normalize(
 #ifdef SKIN
  float y=rp.y-mix(.022,-.066,clamp((rp.x-.36)/.44,0.,1.));if(rp.x>.37&&abs(y)<.012&&vx.y<.5)d*=.15;
 #endif
- gl_FragColor=vec4(c*d*1.35,al);}`;
+ gl_FragColor=vec4(c*d*1.35,al);gl_FragColor.rgb*=lt*.8+.2;}`;
 const parts=[];const mat=(d,o)=>new T.ShaderMaterial(Object.assign({uniforms:U,vertexShader:VS,fragmentShader:FS,defines:Object.fromEntries(d.map(k=>[k,1]))},o||{}));
 const add=(g,m,o)=>{const q=new T.Mesh(g,m);q.frustumCulled=false;q.renderOrder=o||0;S.add(q);parts.push(q);return q};
 const geo=(P,N,E,I)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('ex',new T.Float32BufferAttribute(E,4));g.setIndex(I);return g};
@@ -137,7 +140,7 @@ const geo=(P,N,E,I)=>{const g=new T.BufferGeometry();g.setAttribute('position',n
  for(const up of[1,-1]){const st=P.length/3,x0=up>0?-.75:-2.3,x1=-4.60;for(let i=0;i<=NX;i++){const u=i/NX,x=x0+(x1-x0)*u,tip=Math.pow(1-sm(3.1,4.62,-x),.6),H=up>0?(.05+.40*sm(-1.5,-3.1,x))*sm(-.75,-1.25,x)*tip:.34*sm(-2.3,-3.3,x)*tip,b=x<-4.3?0:hh(x)*.80,cy=(x<-2?.02:-.04);for(let j=0;j<=NY;j++){const v=j/NY;P.push(x,cy+up*(b+(H+hh(x)*.2*sm(0,.05,H))*v),.012*Math.sin(x*7+v*3)*v);N.push(0,0,1);E.push(v,x<-4.3?1:sm(0,.12,H),0,0)}}for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const a=st+i*(NY+1)+j,b=a+NY+1;I.push(a,b,a+1,a+1,b,b+1)}}
  add(geo(P,N,E,I),mat(['FIN'],{side:T.DoubleSide,transparent:true,depthWrite:false}),2)}
 /* ---- eyes: small, lidless, always a little turned toward what he is looking at */
-const eyes=[-1,1].map(s=>{const m=new T.ShaderMaterial({uniforms:{g:{value:V3(0,0,1)},t:U.t},vertexShader:'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`uniform vec3 g;uniform float t;varying vec3 n,w;${SS}void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);float a=acos(clamp(dot(N,normalize(g)),-1.,1.));float st=.5+.5*sin(atan(N.y,N.x)*46.);vec3 iris=mix(vec3(.05,.10,.16),vec3(.46,.42,.28),ss(.84,.70,a))*(.55+.5*st);vec3 c=mix(vec3(.003,.004,.008),iris,ss(.66,.70,a)*ss(.90,.82,a));c=mix(c,vec3(.006,.007,.018),ss(.82,.92,a));c*=.35+.65*clamp(N.y*.5+.7,0.,1.);vec3 r=reflect(-V,N);float f=.05+.5*pow(1.-max(dot(N,V),0.),4.);c+=f*mix(vec3(.02,.08,.1),vec3(.35,.6,.65),ss(-.1,.9,r.y));c+=vec3(1.)*ss(.955,.985,dot(r,normalize(vec3(.35,.72,.62))))*1.4+vec3(.5,.7,.8)*ss(.97,.99,dot(r,normalize(vec3(-.5,.3,.8))))*.5;float d=max(0.,length(cameraPosition-w)-4.);c=mix(c,vec3(.022,.115,.145),1.-exp(-d*.085));gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`});const e=new T.Mesh(new T.SphereGeometry(.064,28,20),m);e.matrixAutoUpdate=false;e.frustumCulled=false;S.add(e);return{e,m,s,o:V3(.618-X0,.196,.408*s),ax:V3(.42,.34,.84*s).normalize()}});
+const eyes=[-1,1].map(s=>{const m=new T.ShaderMaterial({uniforms:{lt:LT,fg:FG,g:{value:V3(0,0,1)},t:U.t},vertexShader:'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`uniform vec3 lt,fg;uniform vec3 g;uniform float t;varying vec3 n,w;${SS}void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);float a=acos(clamp(dot(N,normalize(g)),-1.,1.));float st=.5+.5*sin(atan(N.y,N.x)*46.);vec3 iris=mix(vec3(.05,.10,.16),vec3(.46,.42,.28),ss(.84,.70,a))*(.55+.5*st);vec3 c=mix(vec3(.003,.004,.008),iris,ss(.66,.70,a)*ss(.90,.82,a));c=mix(c,vec3(.006,.007,.018),ss(.82,.92,a));c*=.35+.65*clamp(N.y*.5+.7,0.,1.);vec3 r=reflect(-V,N);float f=.05+.5*pow(1.-max(dot(N,V),0.),4.);c+=f*mix(vec3(.02,.08,.1),vec3(.35,.6,.65),ss(-.1,.9,r.y));c+=vec3(1.)*ss(.955,.985,dot(r,normalize(vec3(.35,.72,.62))))*1.4+vec3(.5,.7,.8)*ss(.97,.99,dot(r,normalize(vec3(-.5,.3,.8))))*.5;float d=max(0.,length(cameraPosition-w)-4.);c=mix(c*(lt*.8+.2),fg,1.-exp(-d*.085));gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`});const e=new T.Mesh(new T.SphereGeometry(.064,28,20),m);e.matrixAutoUpdate=false;e.frustumCulled=false;S.add(e);return{e,m,s,o:V3(.618-X0,.196,.408*s),ax:V3(.42,.34,.84*s).normalize()}});
 /* ---- bubbles and food */
 const bub=[],food=[],bM=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:SS+'varying vec3 n,w;void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);float f=pow(1.-max(dot(N,V),0.),2.5),h=ss(.93,.97,dot(reflect(-V,N),normalize(vec3(.3,.8,.5))));gl_FragColor=vec4(vec3(.75,.95,1.),f*.75+h*.9+.04);}'}),bG=new T.SphereGeometry(1,16,12),fM=new T.MeshBasicMaterial({color:0x6b3a1c});
 const bubble=(p,r)=>{if(bub.length>24)return;const m=new T.Mesh(bG,bM);m.position.copy(p);m.scale.setScalar(r);m.renderOrder=3;S.add(m);bub.push({m,r,a:rnd(0,6)})};
@@ -174,6 +177,7 @@ function step(dt){now+=dt;U.t.value=now%6283.1853;
  for(const{e,m,s,o,ax}of eyes){e.matrix.copy(U.B.value[0]).multiply(m4.makeTranslation(o.x,o.y,o.z));e.matrixWorldNeedsUpdate=true;const a=ax.clone().applyMatrix3(new T.Matrix3().setFromMatrix4(U.B.value[0])).normalize(),w=o.clone().applyMatrix4(U.B.value[0]),d=eye.clone().sub(w).normalize(),g=a.angleTo(d),L=.50;if(g>L)d.copy(a).applyQuaternion(new T.Quaternion().slerp(q1.setFromUnitVectors(a,d),L/g));m.uniforms.g.value.lerp(d,Math.min(1,dt*8))}
  for(let i=bub.length;i--;){const b=bub[i],p=b.m.position;p.y+=dt*(.5+b.r*6);p.x+=Math.sin(now*4+b.a)*dt*.12;if(p.y>span(p.z)[1]+.2){S.remove(b.m);bub.splice(i,1)}}
  for(let i=food.length;i--;){const f=food[i],p=f.m.position;if(p.y>f.y)p.y-=dt*.28,p.x+=Math.sin(now*2+f.a)*dt*.06;f.m.rotation.x+=dt;if((f.l-=dt)<0){S.remove(f.m);food.splice(i,1)}}}
+const GL_=glow(T,S,span);
 /* ---- touch */
 const bar=$('bar');let hide=0;const shut=()=>{clearTimeout(hide);bar.classList.add('off');$('dots').setAttribute('aria-expanded','false')};let wake=()=>{bar.classList.remove('off');$('dots').setAttribute('aria-expanded','true');clearTimeout(hide);hide=setTimeout(shut,8000)};
 /* touching the water only reaches the animal; his buttons open from the small round one */
@@ -182,7 +186,7 @@ const cv=$('c'),pt=e=>finger={x:e.clientX/innerWidth,y:e.clientY/innerHeight};le
 cv.addEventListener('pointerdown',e=>{pt(e);clearTimeout(fT);cv.setPointerCapture(e.pointerId);if(mode!=='food'){if(mode!=='glass')toGlass(finger.x,10);until=Math.max(until,now+8)}shut();play()});
 cv.addEventListener('pointermove',e=>{if(finger&&e.buttons)pt(e)});for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>{clearTimeout(fT);fT=setTimeout(()=>finger=null,1600)});
 function feed(){for(let i=0;i<3;i++){const z=rnd(1.5,3.2),[w,H]=span(z),m=new T.Mesh(bG,fM);m.scale.set(.035,.026,.035);m.position.set(rnd(-.45,.45)*w,H*rnd(.55,.95),z);S.add(m);food.push({m,y:-.55*H,a:rnd(0,6),l:40})}}
-$('feed').onclick=()=>{feed();wake()};$('call').onclick=()=>{toGlass(.5,20);wake()};
+$('feed').onclick=()=>{feed();wake()};$('crawl').onclick=()=>{GLASS.add();shut()};$('aday').onclick=()=>{TANKSKY.day();shut()};$('call').onclick=()=>{toGlass(.5,20);wake()};
 /* ---- the optional camera: compares tiny pictures to find movement. Nothing is saved or sent */
 let st=null,cT=0,pf=null;const msg=(t,s)=>{$('msg').textContent=t;clearTimeout(msg.t);if(t)msg.t=setTimeout(()=>$('msg').textContent='',s||5000)},keep=v=>{try{localStorage.setItem('axo_cam',v)}catch(e){}};
 const cvd=document.createElement('video');cvd.muted=true;cvd.playsInline=true;const cc=document.createElement('canvas');cc.width=48;cc.height=36;const cg=cc.getContext('2d',{willReadFrequently:true});
@@ -198,12 +202,12 @@ addEventListener('pagehide',()=>st&&camOff());
 window.tank={beat:performance.now(),lost:false,touch:performance.now()};addEventListener('pointerdown',()=>tank.touch=performance.now(),true);
 /* the chip can drop the picture (sleep, low memory). Hide the white box at once; the board then starts a fresh tank */
 $('c').addEventListener('webglcontextlost',()=>{tank.lost=true;$('c').style.display='none'});
-addEventListener('pagehide',()=>{tank.lost=true;$('c').style.display='none';try{R.dispose();R.forceContextLoss();const v=$('sea');v.pause();v.removeAttribute('src');v.load()}catch(e){}});
+addEventListener('pagehide',()=>{tank.lost=true;$('c').style.display='none';try{R.dispose();R.forceContextLoss();TANKSKY.stop()}catch(e){}});
 /* ---- run */
-const sea=$('sea'),play=()=>{const p=sea.play();p&&p.catch&&p.catch(()=>{})};
+const play=()=>TANKSKY.play();
 function size(){R.setPixelRatio(dpr);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}addEventListener('resize',size);size();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)play()});
-let n=0,t0=0,slow=0;function loop(t){if(tank.lost)return;requestAnimationFrame(loop);tank.beat=performance.now();const dt=Math.min(.06,(t-last)/1000||0);if(slow&&t-last<31)return;last=t;step(dt);if(cpu)bend();R.render(S,cam);n++;if(t-t0>1800){const f=n/(t-t0)*1000;window.axFps=f;if(t0&&!document.hidden){if(f<50&&!slow)slow=1;else if(slow&&f<22&&dpr>.6){dpr*=.82;size()}}n=0;t0=t}}
+let n=0,t0=0,slow=0;function loop(t){if(tank.lost)return;requestAnimationFrame(loop);tank.beat=performance.now();const dt=Math.min(.06,(t-last)/1000||0);if(slow&&t-last<31)return;last=t;step(dt);LT.value.fromArray(TANKSKY.t);FG.value.fromArray(TANKSKY.f);GL_.step(dt,now,TANKSKY.n,innerHeight*dpr);if(finger&&TANKSKY.n>.3&&Math.random()<dt*9)GL_.touch(at(finger.x,finger.y,5.9));if(cpu)bend();R.render(S,cam);n++;if(t-t0>1800){const f=n/(t-t0)*1000;window.axFps=f;if(t0&&!document.hidden){if(f<50&&!slow)slow=1;else if(slow&&f<22&&dpr>.6){dpr*=.82;size()}}n=0;t0=t}}
 const b=await(await fetch('axo2.bin')).arrayBuffer(),dv=new DataView(b),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));let o=4+hl;const pad=k=>Math.ceil(k/4)*4;
 const pi=new Int16Array(b.slice(o,o+H.n*6));o+=pad(H.n*6);const ni=new Int8Array(b.slice(o,o+H.n*3));o+=pad(H.n*3);const ei=new Uint8Array(b.slice(o,o+H.n*4));o+=H.n*4;const uvA=new Uint16Array(b.slice(o,o+H.n*4));o+=H.n*4;const ix=new Uint16Array(b.slice(o,o+H.f*6)),pf3=new Float32Array(pi.length);for(let i=0;i<pi.length;i++)pf3[i]=pi[i]*H.s;
 const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(pf3,3));bg.setAttribute('normal',new T.BufferAttribute(ni,3,true));bg.setAttribute('ex',new T.BufferAttribute(ei,4,true));bg.setAttribute('auv',new T.BufferAttribute(uvA,2,true));bg.setIndex(new T.BufferAttribute(ix,1));add(bg,mat(['SKIN']));

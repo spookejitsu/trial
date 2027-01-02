@@ -3,23 +3,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#04202f;-webkit-user-select:none;user-select:none}
-#sea{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#04202f url(water.jpg) 50% 100%/cover;pointer-events:none}
+#sea{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #bar{position:fixed;left:28px;bottom:27vh;display:flex;flex-direction:column;align-items:flex-start;gap:10px;transition:opacity .5s}#bar.off{opacity:0;pointer-events:none}
 #bar button{font:700 17px Roboto,system-ui,sans-serif;min-height:50px;min-width:166px;padding:0 22px;border-radius:25px;border:1.5px solid #ffffff55;background:#06222fd9;color:#eafcff;cursor:pointer}#bar button.on{border-color:#ffc24a;background:#5a4210e0}
 #dots{position:fixed;left:24px;bottom:26px;width:54px;height:54px;border-radius:50%;border:1.5px solid #ffffff55;background:#06222fa8;color:#eafcff;font:800 22px/1 Roboto,system-ui,sans-serif;cursor:pointer;opacity:.6}#msg{position:fixed;left:0;right:0;top:31vh;text-align:center;color:#eafcff;font:600 17px Roboto,system-ui,sans-serif;text-shadow:0 1px 6px #001a28;padding:0 10vw;pointer-events:none}
 </style></head><body>
-<video id="sea" poster="water.jpg" muted loop autoplay playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1" src="water.mp4"></video>
+<video id="sea" muted loop autoplay playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1"></video><script src="sky.js?v=1"></script><script>TANKSKY.start(document.getElementById("sea"))</script>
 <canvas id="c" role="img" aria-label="An octopus that changes color, swimming in a tank"></canvas>
 <div id="msg" role="status"></div>
-<button id="dots" aria-label="Tank buttons" aria-expanded="false">•••</button><div id="bar" class="off"><button id="feed">Feed</button><button id="call">Call him over</button><button id="see">Let him see you</button></div>
+<button id="dots" aria-label="Tank buttons" aria-expanded="false">•••</button><div id="bar" class="off"><button id="feed">Feed</button><button id="call">Call him over</button><button id="crawl">Starfish or snail</button><button id="aday">Watch a whole day</button><button id="see">Let him see you</button></div>
+<script src="glass.js?v=1"></script><script>GLASS.start(document.getElementById("dots"))</script>
 <script type="module">
 import * as T from '../octagon/three.js';
+import {glow} from './glow.mjs';
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 /* The wall tablet has a Mali-450: old WebGL 1 only, no textures in vertex shaders and only "mediump" in fragment shaders.
    So: never write a precision in a fragment shader, no texelFetch/textureLod/derivatives, and work texture positions out in the vertex shader. */
 const OPT={antialias:true,alpha:true,powerPreference:'high-performance'};if(Q.has('gl1'))OPT.context=$('c').getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:false,premultipliedAlpha:true});
 const R=new T.WebGLRenderer({...OPT,canvas:$('c'),antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0,0);R.outputColorSpace=T.LinearSRGBColorSpace;let dpr=Math.min(devicePixelRatio||1,1);
+const LT={value:new T.Vector3(1,1,1)},FG={value:new T.Vector3(.022,.115,.145)};
 const S=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40);cam.position.set(0,0,9);
 const SC=.58,NA=8,NK=10,AL=2.45,SEG=AL*SC/(NK-1),FY=-1.72,GZ=5.72; // size, arms, points per arm, arm length, spacing, floor, glass
 /* ---- pictures painted ahead of time: body skin (pattern, pale tips, shade) and bumps, the same as a repeating sheet for the arms, and the light pattern */
@@ -29,7 +32,7 @@ let sd=7;const rd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 /* ---- colours he can turn: dark lines, main colour, pale tips */
 const PAL={rust:[[.085,.012,.008],[.46,.085,.030],[.80,.42,.24]],sand:[[.085,.060,.034],[.30,.22,.125],[.66,.57,.40]],violet:[[.022,.012,.095],[.17,.065,.40],[.52,.44,.88]],teal:[[.004,.040,.050],[.030,.22,.21],[.36,.70,.56]],gold:[[.10,.030,.004],[.56,.26,.035],[.88,.72,.36]],rose:[[.095,.008,.030],[.52,.085,.17],[.90,.52,.52]],pale:[[.26,.20,.18],[.58,.50,.46],[.84,.80,.75]]};
 const col3=n=>PAL[n].map(c=>V3(...c));
-const U={C:{value:Array.from({length:NA*NK},()=>V3())},D:{value:Array.from({length:NA*NK},()=>V3(0,-1,0))},HB:{value:new T.Matrix4()},MB:{value:new T.Matrix4()},t:{value:0},br:{value:0},co:{value:new T.Vector4()},wc:{value:V3()},wr:{value:99},
+const U={C:{value:Array.from({length:NA*NK},()=>V3())},D:{value:Array.from({length:NA*NK},()=>V3(0,-1,0))},HB:{value:new T.Matrix4()},MB:{value:new T.Matrix4()},t:{value:0},br:{value:0},lt:LT,fg:FG,co:{value:new T.Vector4()},wc:{value:V3()},wr:{value:99},
  sk:{value:skin},bm:{value:bump},ti:{value:tile},tb:{value:tbump},ca:{value:caus},pa:{value:col3('rust')},pb:{value:col3('rust')}};
 const SS='float ss(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*(3.-2.*x);}float sq(float x){return x*x;}';
 const VS=`precision highp float;uniform vec3 C[${NA*NK}],D[${NA*NK}];uniform mat4 HB,MB;uniform vec4 co;uniform vec3 wc;uniform float t,br,wr;${SS}
@@ -68,7 +71,7 @@ void main(){u1=auv;vx=vec4(1.,0.,0.,0.);
  float ds=length(wp-wc);vx.z=1.-ss(wr-.55,wr,ds);
  u3=wp.xz*.34+wp.y*.12+co.xy;u4=wp.xz*.27+wp.y*.10+co.zw;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
 const CO=`vec3 paint(vec3 s,float q){vec3 d=mix(pa[0],pb[0],q),m=mix(pa[1],pb[1],q),l=mix(pa[2],pb[2],q);vec3 c=mix(d,m,s.r*1.15);c=mix(c,l,s.g*.62);return c+l*q*(1.-q)*.9;}`;
-const FS=`uniform sampler2D sk,ca,bm,ti,tb;uniform vec3 pa[3],pb[3];varying vec3 wp,wn,mx,my;varying vec4 vx;varying vec2 u1,u3,u4;
+const FS=`uniform vec3 lt,fg;uniform sampler2D sk,ca,bm,ti,tb;uniform vec3 pa[3],pb[3];varying vec3 wp,wn,mx,my;varying vec4 vx;varying vec2 u1,u3,u4;
 ${SS}
 ${CO}
 vec3 env(vec3 r){float u=r.y*.5+.5;vec3 c=mix(vec3(.015,.05,.07),vec3(.10,.30,.36),ss(.2,.75,u));c+=vec3(.75,.95,1.)*ss(.80,.97,u)*(.7+.5*sin(r.x*9.)*sin(r.z*8.));return c;}
@@ -94,10 +97,10 @@ void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);float al=1.,ao=v
  col+=alb*thin*vec3(1.2,1.1,1.3)*(.35+.65*clamp(-nl+.3,0.,1.))*.8;
  float gl=.35+1.1*gw;float nv=clamp(dot(N,V),0.,1.),fre=.028+.60*pow(1.-nv,4.5);vec3 H=normalize(L+V),H2=normalize(F+vec3(.3,.9,0.)+V);float nh=max(dot(N,H),0.),nh2=max(dot(N,H2),0.);
  col+=env(reflect(-V,N))*fre*wet*mix(.35,1.,ao)+vec3(1.,1.1,1.1)*(pow(nh,70.)*.42*gl+pow(nh,14.)*.055)*wet*ao*step(0.,nl)+vec3(.8,.95,1.)*pow(nh2,48.)*.13*wet*ao*gl;
- float ds=max(0.,length(cameraPosition-wp)-4.);col=mix(col,vec3(.022,.115,.145),1.-exp(-ds*.085));
+ float ds=max(0.,length(cameraPosition-wp)-4.);col=mix(col*lt,fg,1.-exp(-ds*.085));
  col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),al);}`;
 /* backup with simpler light, and a last resort with no pictures at all */
-const FM=`uniform sampler2D sk,ti;uniform vec3 pa[3],pb[3];varying vec3 wp,wn;varying vec4 vx;varying vec2 u1;
+const FM=`uniform vec3 lt;uniform sampler2D sk,ti;uniform vec3 pa[3],pb[3];varying vec3 wp,wn;varying vec4 vx;varying vec2 u1;
 ${CO}
 void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);if(dot(N,V)<0.)N=-N;
 #ifdef BODY
@@ -105,8 +108,8 @@ void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);if(dot(N,V)<0.)N
 #else
  vec3 s=texture2D(ti,u1).rgb;
 #endif
- vec3 c=paint(s,vx.z)*(.5+.6*s.b);c=mix(c,mix(pa[2],pb[2],vx.z)*.8,vx.y*.8);float d=.55+.45*max(dot(N,V),0.)+.4*N.y;vec3 H=normalize(vec3(.28,1.,.38)+V);float h=max(dot(N,H),0.);h*=h;h*=h;h*=h;gl_FragColor=vec4(sqrt(c*d*vx.x*vec3(.95,1.1,1.1))+h*h*.15,1.);}`;
-const FP=`uniform vec3 pa[3],pb[3];varying vec3 wp,wn;varying vec4 vx;void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);vec3 c=mix(mix(pa[1],pb[1],vx.z),mix(pa[2],pb[2],vx.z),vx.y);gl_FragColor=vec4(sqrt(c*(.5+.5*abs(dot(N,V))+.3*N.y)),1.);}`;
+ vec3 c=paint(s,vx.z)*(.5+.6*s.b);c=mix(c,mix(pa[2],pb[2],vx.z)*.8,vx.y*.8);float d=.55+.45*max(dot(N,V),0.)+.4*N.y;vec3 H=normalize(vec3(.28,1.,.38)+V);float h=max(dot(N,H),0.);h*=h;h*=h;h*=h;gl_FragColor=vec4(sqrt(c*d*vx.x*vec3(.95,1.1,1.1))+h*h*.15,1.);gl_FragColor.rgb*=lt*.8+.2;}`;
+const FP=`uniform vec3 lt;uniform vec3 pa[3],pb[3];varying vec3 wp,wn;varying vec4 vx;void main(){vec3 N=normalize(wn),V=normalize(cameraPosition-wp);vec3 c=mix(mix(pa[1],pb[1],vx.z),mix(pa[2],pb[2],vx.z),vx.y);gl_FragColor=vec4(sqrt(c*(.5+.5*abs(dot(N,V))+.3*N.y)),1.);gl_FragColor.rgb*=lt*.8+.2;}`;
 const parts=[];const mat=(d,o)=>new T.ShaderMaterial(Object.assign({uniforms:U,vertexShader:VS,fragmentShader:FS,defines:Object.fromEntries(d.map(k=>[k,1]))},o||{}));
 const add=(g,m,o)=>{const q=new T.Mesh(g,m);q.frustumCulled=false;q.renderOrder=o||0;S.add(q);parts.push(q);return q};
 const geo=(P,N,E,W,I)=>{const g=new T.BufferGeometry();for(const[k,a,n]of[['position',P,3],['normal',N,3],['ex',E,4],['auv',W,2]])g.setAttribute(k,new T.Float32BufferAttribute(a,n));g.setIndex(I);return g};
@@ -119,12 +122,12 @@ const rad=s=>.150*Math.pow(1-s,.92)+.010;
 /* ---- the web of skin between the arms */
 {const P=[],N=[],E=[],W=[],I=[],A=7,B=7;for(let a=0;a<NA;a++)for(let j=0;j<=B;j++){const v=j/B,sm=.40-.17*4*v*(1-v);for(let i=0;i<=A;i++){P.push(0,0,0);N.push(0,0,1);E.push(a,sm*i/A,v,0);W.push(sm*i/A*1.55+a*.37,a*.6+v*.25)}}for(let a=0;a<NA;a++)for(let j=0;j<B;j++)for(let i=0;i<A;i++){const o=(a*(B+1)+j)*(A+1)+i,b=o+A+1;I.push(o,b,o+1,o+1,b,b+1)}add(geo(P,N,E,W,I),mat(['WEB'],{side:T.DoubleSide}))}
 /* ---- eyes: gold, with the sideways pupil, kept level, and lids that blink */
-const eyes=[-1,1].map(s=>{const m=new T.ShaderMaterial({uniforms:{g:{value:V3(0,0,1)},up:{value:V3(0,1,0)},hu:{value:V3(0,1,0)},li:{value:0},sz:{value:.5},pc:{value:V3(.4,.1,.05)}},vertexShader:'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`uniform vec3 g,up,hu,pc;uniform float li,sz;varying vec3 n,w;${SS}void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w),G=normalize(g),X=normalize(cross(up,G)),Y=cross(G,X);float x=dot(N,X),y=dot(N,Y),f=dot(N,G),r=sqrt(max(0.,1.-f*f));
+const eyes=[-1,1].map(s=>{const m=new T.ShaderMaterial({uniforms:{lt:LT,fg:FG,g:{value:V3(0,0,1)},up:{value:V3(0,1,0)},hu:{value:V3(0,1,0)},li:{value:0},sz:{value:.5},pc:{value:V3(.4,.1,.05)}},vertexShader:'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:`uniform vec3 lt,fg;uniform vec3 g,up,hu,pc;uniform float li,sz;varying vec3 n,w;${SS}void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w),G=normalize(g),X=normalize(cross(up,G)),Y=cross(G,X);float x=dot(N,X),y=dot(N,Y),f=dot(N,G),r=sqrt(max(0.,1.-f*f));
  float st=.5+.5*sin(atan(y,x)*38.);vec3 c=mix(vec3(.74,.50,.13),vec3(.30,.13,.03),ss(.35,.85,r))*(.62+.38*st);c=mix(c,vec3(.05,.02,.012),ss(.80,.92,r));if(f<0.)c=vec3(.03,.012,.01);
  float yy=abs(y+.10*x*x*2.)-sz*.16,p=ss(.05,-.02,yy)*ss(.66,.56,abs(x));c=mix(c,vec3(.004,.003,.006),p*step(0.,f));
  c*=.45+.6*clamp(N.y*.5+.65,0.,1.);vec3 R=reflect(-V,N);float fr=.05+.45*pow(1.-max(dot(N,V),0.),4.);c+=fr*mix(vec3(.02,.08,.1),vec3(.35,.6,.65),ss(-.1,.9,R.y));c+=vec3(1.)*ss(.95,.985,dot(R,normalize(vec3(.35,.72,.62))))*1.3;
  float h=dot(N,hu),ld=max(ss(.72-li*1.3,.76-li*1.3,h),ss(-.66+li*.5,-.72+li*.5,h));c=mix(c,pc*(.35+.5*max(dot(N,V),0.)),ld);
- float d=max(0.,length(cameraPosition-w)-4.);c=mix(c,vec3(.022,.115,.145),1.-exp(-d*.085));gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`});const e=new T.Mesh(new T.SphereGeometry(.099,28,20),m);e.matrixAutoUpdate=false;e.frustumCulled=false;S.add(e);return{e,m,o:V3(.316*s,.142,.258),ax:V3(.50*s,.03,.85).normalize()}});
+ float d=max(0.,length(cameraPosition-w)-4.);c=mix(c*(lt*.8+.2),fg,1.-exp(-d*.085));gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`});const e=new T.Mesh(new T.SphereGeometry(.099,28,20),m);e.matrixAutoUpdate=false;e.frustumCulled=false;S.add(e);return{e,m,o:V3(.316*s,.142,.258),ax:V3(.50*s,.03,.85).normalize()}});
 /* ---- bubbles and food */
 const bub=[],food=[],bM=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec3 n,w;void main(){n=normalize(mat3(modelMatrix)*normal);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:SS+'varying vec3 n,w;void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);float f=pow(1.-max(dot(N,V),0.),2.5),h=ss(.93,.97,dot(reflect(-V,N),normalize(vec3(.3,.8,.5))));gl_FragColor=vec4(vec3(.75,.95,1.),f*.75+h*.9+.04);}'}),bG=new T.SphereGeometry(1,16,12),fM=new T.MeshBasicMaterial({color:0x6b3a1c});
 const bubble=(p,r)=>{if(bub.length>24)return;const m=new T.Mesh(bG,bM);m.position.copy(p);m.scale.setScalar(r);m.renderOrder=3;S.add(m);bub.push({m,r,a:rnd(0,6)})};
@@ -182,11 +185,12 @@ function step(dt){now+=dt;U.t.value=now%6283.1853;
  U.wr.value=Math.min(99,U.wr.value+dt*wsp*(U.wr.value>6?30:1));if(now>npal){npal=now+rnd(22,45);if(mode==='rest')recol('sand',V3(P.x,FY,P.z),.8);else if(mode!=='glass')recol(['rust','violet','teal','gold','rose'][Math.floor(rnd(0,5))],null,1.1)}if(mode==='rest'&&near&&wS>.9&&pal!=='sand'&&U.wr.value>6)recol('sand',V3(P.x,FY,P.z),.7);
  const fx=x=>x-Math.floor(x);U.co.value.set(fx(now*.021),fx(now*.013),fx(-now*.017),fx(now*.019));
  // eyes
- if(now>nbl){blink=1;nbl=now+rnd(3,8)}blink=Math.max(0,blink-dt*3.2);sq=L(sq,finger||f0?1.15:mode==='glass'?.85:.5,2);const pq=clamp((U.wr.value-.3)/.5,0,1);
+ if(now>nbl){blink=1;nbl=now+rnd(3,8)}blink=Math.max(0,blink-dt*3.2);sq=L(sq,TANKSKY.n>.6||finger||f0?1.25:mode==='glass'?.85:.5,2);const pq=clamp((U.wr.value-.3)/.5,0,1);
  for(const{e,m,o,ax}of eyes){e.matrix.copy(U.HB.value).multiply(m4.makeTranslation(o.x,o.y,o.z));e.matrixWorldNeedsUpdate=true;const u=m.uniforms,a=ax.clone().applyQuaternion(Qb),w=o.clone().applyMatrix4(U.HB.value),d=eye.clone().sub(w).normalize(),g=a.angleTo(d),M=.62;if(g>M)d.copy(a).applyQuaternion(q2.identity().slerp(q1.setFromUnitVectors(a,d),M/g));u.g.value.lerp(d,Math.min(1,dt*9));u.up.value.copy(UP).lerp(a1.set(0,1,0).applyQuaternion(Qb),.25);u.hu.value.copy(a1);u.li.value=Math.sin(Math.min(1,blink)*Math.PI);u.sz.value=sq;u.pc.value.copy(U.pa.value[1]).lerp(U.pb.value[1],pq)}
  for(const k of ink)if(k.l>0){k.l-=dt/5.5;k.s+=dt*k.r*clamp(k.l,0,1);k.e.position.addScaledVector(k.v,dt*k.l);k.e.rotation.z+=dt*.1;k.e.scale.setScalar(k.s);k.m.uniforms.a.value=Math.min(1,k.l*1.5)*Math.min(1,(1-k.l)*12+.3);if(k.l<=0)k.e.visible=false}
  for(let i=bub.length;i--;){const b=bub[i],p=b.m.position;p.y+=dt*(.5+b.r*6);p.x+=Math.sin(now*4+b.a)*dt*.12;if(p.y>span(p.z)[1]+.2){S.remove(b.m);bub.splice(i,1)}}
  for(let i=food.length;i--;){const f=food[i],p=f.m.position;if(p.y>f.y&&f!==f0)p.y-=dt*.22,p.x+=Math.sin(now*2+f.a)*dt*.06;f.m.rotation.x+=dt;if((f.l-=dt)<0){S.remove(f.m);food.splice(i,1)}}}
+const GL_=glow(T,S,span);
 /* ---- touch */
 const bar=$('bar');let hide=0;const shut=()=>{clearTimeout(hide);bar.classList.add('off');$('dots').setAttribute('aria-expanded','false')};let wake=()=>{bar.classList.remove('off');$('dots').setAttribute('aria-expanded','true');clearTimeout(hide);hide=setTimeout(shut,8000)};
 /* touching the water only reaches the animal; his buttons open from the small round one */
@@ -196,7 +200,7 @@ function tap(x,y){if(now<flee)return;taps=taps.filter(q=>now-q<1.8);taps.push(no
 cv.addEventListener('pointerdown',e=>{clearTimeout(fT);try{cv.setPointerCapture(e.pointerId)}catch(x){}tap(e.clientX/innerWidth,e.clientY/innerHeight);shut();play()});
 cv.addEventListener('pointermove',e=>{if(finger&&e.buttons)pt(e)});for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>{clearTimeout(fT);fT=setTimeout(()=>finger=null,2600)});
 function feed(){for(let i=0;i<3;i++){const z=rnd(1.8,3.2),[w,H]=span(z),m=new T.Mesh(bG,fM);m.scale.set(.045,.032,.045);m.position.set(rnd(-.45,.45)*w,H*rnd(.15,.6),z);S.add(m);food.push({m,y:-.45*H,a:rnd(0,6),l:40})}}
-$('feed').onclick=()=>{feed();wake()};$('call').onclick=()=>{toGlass(.5,22);wake()};
+$('feed').onclick=()=>{feed();wake()};$('crawl').onclick=()=>{GLASS.add();shut()};$('aday').onclick=()=>{TANKSKY.day();shut()};$('call').onclick=()=>{toGlass(.5,22);wake()};
 /* ---- the optional camera: compares tiny pictures to find movement. Nothing is saved or sent */
 let st=null,cT=0,pf=null;const msg=(t,s)=>{$('msg').textContent=t;clearTimeout(msg.t);if(t)msg.t=setTimeout(()=>$('msg').textContent='',s||5000)},keep=v=>{try{localStorage.setItem('octo_cam',v)}catch(e){}};
 const cvd=document.createElement('video');cvd.muted=true;cvd.playsInline=true;const cc=document.createElement('canvas');cc.width=48;cc.height=36;const cg=cc.getContext('2d',{willReadFrequently:true});
@@ -212,12 +216,12 @@ addEventListener('pagehide',()=>st&&camOff());
 window.tank={beat:performance.now(),lost:false,touch:performance.now()};addEventListener('pointerdown',()=>tank.touch=performance.now(),true);
 /* the chip can drop the picture (sleep, low memory). Hide the white box at once; the board then starts a fresh tank */
 $('c').addEventListener('webglcontextlost',()=>{tank.lost=true;$('c').style.display='none'});
-addEventListener('pagehide',()=>{tank.lost=true;$('c').style.display='none';try{R.dispose();R.forceContextLoss();const v=$('sea');v.pause();v.removeAttribute('src');v.load()}catch(e){}});
+addEventListener('pagehide',()=>{tank.lost=true;$('c').style.display='none';try{R.dispose();R.forceContextLoss();TANKSKY.stop()}catch(e){}});
 /* ---- run */
-const sea=$('sea'),play=()=>{const p=sea.play();p&&p.catch&&p.catch(()=>{})};
+const play=()=>TANKSKY.play();
 function size(){R.setPixelRatio(dpr);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}addEventListener('resize',size);size();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)play()});
-let n=0,t0=0,slow=0;function loop(t){if(tank.lost)return;requestAnimationFrame(loop);tank.beat=performance.now();const dt=Math.min(.06,(t-last)/1000||0);if(slow&&t-last<31)return;last=t;step(dt);if(cpu)bend();R.render(S,cam);n++;if(t-t0>1800){const f=n/(t-t0)*1000;window.axFps=f;if(t0&&!document.hidden){if(f<50&&!slow)slow=1;else if(slow&&f<22&&dpr>.6){dpr*=.82;size()}}n=0;t0=t}}
+let n=0,t0=0,slow=0;function loop(t){if(tank.lost)return;requestAnimationFrame(loop);tank.beat=performance.now();const dt=Math.min(.06,(t-last)/1000||0);if(slow&&t-last<31)return;last=t;step(dt);LT.value.fromArray(TANKSKY.t);FG.value.fromArray(TANKSKY.f);GL_.step(dt,now,TANKSKY.n,innerHeight*dpr);if(finger&&TANKSKY.n>.3&&Math.random()<dt*9)GL_.touch(at(finger.x,finger.y,5.9));if(cpu)bend();R.render(S,cam);n++;if(t-t0>1800){const f=n/(t-t0)*1000;window.axFps=f;if(t0&&!document.hidden){if(f<50&&!slow)slow=1;else if(slow&&f<22&&dpr>.6){dpr*=.82;size()}}n=0;t0=t}}
 const b=await(await fetch('octo.bin')).arrayBuffer(),dv=new DataView(b),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));let o=4+hl;const pad=k=>Math.ceil(k/4)*4;
 {const pi=new Int16Array(b.slice(o,o+H.n*6));o+=pad(H.n*6);const ni=new Int8Array(b.slice(o,o+H.n*3));o+=pad(H.n*3);const ao=new Uint8Array(b.slice(o,o+H.n));o+=pad(H.n);const uv=new Uint16Array(b.slice(o,o+H.n*4));o+=H.n*4;const ix=new Uint16Array(b.slice(o,o+H.f*6)),p3=new Float32Array(H.n*3),n3=new Float32Array(H.n*3),e4=new Float32Array(H.n*4);for(let i=0;i<p3.length;i++){p3[i]=pi[i]*H.s;n3[i]=ni[i]/127}for(let i=0;i<H.n;i++)e4[i*4]=ao[i]/255;
 const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p3,3));g.setAttribute('normal',new T.BufferAttribute(n3,3));g.setAttribute('ex',new T.BufferAttribute(e4,4));g.setAttribute('auv',new T.BufferAttribute(uv,2,true));g.setIndex(new T.BufferAttribute(ix,1));add(g,mat(['BODY']))}
